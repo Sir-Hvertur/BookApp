@@ -45,6 +45,6 @@ async function insertData() {
   });
   await Promise.all(userPromises);
   // 2. Insert books from JSON file
-  //   // Insert all books at once
+  // Insert all books at once
   await Book.insertMany(booksData);
 }

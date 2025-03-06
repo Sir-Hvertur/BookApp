@@ -1,70 +1,172 @@
 // app/routes/home.tsx
 import type { Route } from "./+types/home";
-import mongoose from "mongoose";
+import { Form, redirect } from "react-router";
+import { sessionStorage } from "~/services/session.server";
 import Book from "~/models/Book";
-import User from "~/models/User";
+import mongoose from "mongoose";
 
-export function meta({}: Route.MetaArgs) {
-  return [
-    { title: "Book Space" },
-    { name: "description", content: "Welcome to Book Space!" },
-  ];
-}
-
-// Loader fetches seeded books
-export async function loader({}: Route.LoaderArgs) {
-  // Grab all books (or limit to 10 if you have many)
-  const users = await User.find().lean();
-  const books = await Book.find().lean();
-
-  return {
-    dbName: mongoose.connection.name,
-    modelNames: mongoose.connection.modelNames(),
-    books,
-    users,
+type LoaderData = {
+  dbName: string;
+  genres?: {
+    [genre: string]: any[]; // array of books for each genre
   };
+  searchResults?: any[];
+  query?: string;
+};
+
+export async function loader({ request }: Route.LoaderArgs) {
+  // 1) Check if user is logged in
+  const session = await sessionStorage.getSession(
+    request.headers.get("cookie"),
+  );
+  const authUserId = session.get("authUserId");
+  if (!authUserId) {
+    throw redirect("/signin");
+  }
+
+  // 2) Get the query param (if any)
+  const url = new URL(request.url);
+  const query = url.searchParams.get("q")?.trim() || "";
+
+  // If there's a query, perform a search. Otherwise, get random picks by genre.
+  if (query) {
+    // Search by title, author, or genre (case-insensitive)
+    const searchRegex = new RegExp(query, "i");
+    const searchResults = await Book.find({
+      $or: [
+        { title: searchRegex },
+        { author: searchRegex },
+        { genres: searchRegex },
+      ],
+    })
+      .limit(20)
+      .lean();
+
+    return {
+      dbName: mongoose.connection.name,
+      searchResults,
+      query,
+    };
+  } else {
+    // 3) Random picks by genre
+    // For example, let's pick 3 genres you want to highlight
+    const highlightGenres = ["Fantasy", "Romance", "Fiction"];
+
+    // For each genre, we'll get 3 random books
+    const genres: { [genre: string]: any[] } = {};
+
+    for (let g of highlightGenres) {
+      const books = await Book.aggregate([
+        { $match: { genres: g } },
+        { $sample: { size: 3 } },
+      ]);
+      genres[g] = books;
+    }
+
+    return {
+      dbName: mongoose.connection.name,
+      genres,
+    };
+  }
 }
 
 export default function Home({ loaderData }: Route.ComponentProps) {
-  const { dbName, modelNames, users, books } = loaderData;
+  const { dbName, genres, searchResults, query } = loaderData;
 
   return (
-    <div className="flex flex-col items-center justify-center min-h-screen text-center">
-      <h1 className="text-2xl font-bold mb-4">📚 Book Space</h1>
-      <p className="text-gray-600 mb-6">
-        Connected to database: <strong>{dbName}</strong>
-      </p>
-      <p className="text-gray-600 mb-6">
-        Models: <strong>{modelNames.join(", ")}</strong>
-      </p>
+    <div className="flex flex-col min-h-screen">
+      {/* Header / Search Bar */}
+      <header className="p-4 bg-white shadow flex items-center">
+        <Form method="get" className="flex w-full">
+          <input
+            type="text"
+            name="q"
+            defaultValue={query || ""}
+            placeholder="Search by title, author, or genre..."
+            className="flex-grow border border-gray-300 rounded-l px-3 py-2 focus:outline-none"
+          />
+          <button
+            type="submit"
+            className="bg-gray-700 text-white px-4 py-2 rounded-r hover:bg-gray-900"
+          >
+            Search
+          </button>
+        </Form>
+      </header>
 
-      {/* Display the seeded users */}
-      <div className="w-full max-w-xl text-left">
-        <h2 className="text-xl font-semibold mb-2">Seeded Books</h2>
-        <ul className="space-y-2">
-          {users.map((user: any) => (
-            <li key={user._id} className="p-3 border rounded">
-              <h3 className="font-medium">{user.name}</h3>
-              <p className="text-sm text-gray-500">{user.email}</p>
-            </li>
-          ))}
-        </ul>
-      </div>
+      <main className="p-4 flex-grow">
+        <h1 className="text-xl font-bold mb-4">Welcome to Book Space</h1>
+        <p className="text-gray-600 mb-6">
+          Connected to database: <strong>{dbName}</strong>
+        </p>
 
-      {/* Display the seeded books */}
-      <div className="w-full max-w-xl text-left">
-        <h2 className="text-xl font-semibold mb-2">Seeded Books</h2>
-        <ul className="space-y-2">
-          {books.map((book: any) => (
-            <li key={book._id} className="p-3 border rounded">
-              <h3 className="font-medium">{book.title}</h3>
-              <p className="text-sm text-gray-500">
-                by {book.author.join(", ")} | {book.releaseYear}
-              </p>
-            </li>
-          ))}
-        </ul>
-      </div>
+        {/* If user searched, show search results */}
+        {searchResults ? (
+          <>
+            <h2 className="text-lg font-semibold mb-2">
+              Search results for: “{query}”
+            </h2>
+            {searchResults.length > 0 ? (
+              <ul className="space-y-2">
+                {searchResults.map((book: any) => (
+                  <li
+                    key={book._id}
+                    className="p-3 border rounded flex items-start"
+                  >
+                    <img
+                      src={book.coverImage?.url}
+                      alt={book.title}
+                      className="w-12 h-16 object-cover mr-3"
+                    />
+                    <div>
+                      <h3 className="font-medium">{book.title}</h3>
+                      <p className="text-sm text-gray-500">
+                        by {book.author?.join(", ")} | {book.releaseYear}
+                      </p>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p>No results found.</p>
+            )}
+          </>
+        ) : (
+          <>
+            {/* Otherwise, show random picks by genre */}
+            {genres &&
+              Object.keys(genres).map((genre) => {
+                const books = genres[genre];
+                if (!books || books.length === 0) return null;
+                return (
+                  <div key={genre} className="mb-6">
+                    <h2 className="text-lg font-semibold mb-2 capitalize">
+                      {genre} Picks
+                    </h2>
+                    <div className="flex space-x-4 overflow-x-auto">
+                      {books.map((book) => (
+                        <div
+                          key={book._id}
+                          className="w-36 flex-shrink-0 border p-2 rounded"
+                        >
+                          <img
+                            src={book.coverImage?.url}
+                            alt={book.title}
+                            className="w-full h-48 object-cover mb-2"
+                          />
+                          <p className="text-sm font-medium">{book.title}</p>
+                          <p className="text-xs text-gray-500">
+                            {book.author?.join(", ")}
+                          </p>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                );
+              })}
+          </>
+        )}
+      </main>
     </div>
   );
 }
