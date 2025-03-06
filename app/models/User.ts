@@ -1,22 +1,12 @@
 import mongoose, { Schema, Types, model, type InferSchemaType } from "mongoose";
 import bcrypt from "bcryptjs";
 
-const userSchema = new mongoose.Schema(
+const userSchema = new Schema(
   {
     // Basic fields
-    name: {
-      type: String,
-      required: true,
-    },
-    email: {
-      type: String,
-      required: true,
-      unique: true,
-    },
-    password: {
-      type: String,
-      required: true,
-    },
+    name: { type: String, required: true },
+    email: { type: String, required: true, unique: true },
+    password: { type: String, required: true },
 
     // Profile avatar, rating, etc.
     avatarUrl: {
@@ -25,28 +15,30 @@ const userSchema = new mongoose.Schema(
     },
     ratingBadge: Number,
 
-    // Relationships
-    // followers: [{ type: mongoose.Schema.Types.ObjectId, ref: "User" }],
-    // following: [{ type: mongoose.Schema.Types.ObjectId, ref: "User" }],
+    // Book & notes references
+    // "myBooks": books the user owns or has created
+    myBooks: [{ type: Schema.Types.ObjectId, ref: "Book" }],
 
-    // // Book & notes references
-    // savedBooks: [{ type: mongoose.Schema.Types.ObjectId, ref: "Book" }],
-    // myBooks: [{ type: mongoose.Schema.Types.ObjectId, ref: "Book" }],
-    // notesAndQuotes: [{ type: mongoose.Schema.Types.ObjectId, ref: "Note" }],
+    // "savedBooks": books the user saved or wants to read
+    savedBooks: [{ type: Schema.Types.ObjectId, ref: "Book" }],
 
-    // // If you have a Review model
-    // reviews: [{ type: mongoose.Schema.Types.ObjectId, ref: "Review" }],
+    // "notesAndQuotes": references to a separate Note/Quote model
+    notesAndQuotes: [{ type: Schema.Types.ObjectId, ref: "Note" }],
+
+    // "reviews": references to a separate Review model
+    reviews: [{ type: Schema.Types.ObjectId, ref: "Review" }],
+
+    // "readingSessions": references to a separate ReadingSession model
+    readingSessions: [{ type: Schema.Types.ObjectId, ref: "ReadingSession" }],
   },
   {
     timestamps: true,
   },
 );
 
-// pre-save hook to hash password if modified
+// Pre-save hook to hash password if modified
 userSchema.pre("save", async function (next) {
-  const user = this; // this refers to the user document
-
-  // only hash the password if it has been modified (or is new)
+  const user = this;
   if (!user.isModified("password")) {
     return next();
   }
@@ -55,7 +47,7 @@ userSchema.pre("save", async function (next) {
   next();
 });
 
-// Infer TypeScript type
+// Infer TypeScript type from schema
 export type UserType = InferSchemaType<typeof userSchema> & {
   _id: Types.ObjectId;
 };
