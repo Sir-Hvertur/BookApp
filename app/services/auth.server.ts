@@ -10,11 +10,11 @@ export let authenticator = new Authenticator<string>();
 // Tell the Authenticator to use the form strategy
 authenticator.use(
   new FormStrategy(async ({ form }) => {
-    const mail = form.get("mail");
+    const email = form.get("email");
     const password = form.get("password");
 
     // do some validation, errors are saved in the sessionErrorKey
-    if (!mail || typeof mail !== "string" || !mail.trim()) {
+    if (!email || typeof email !== "string" || !email.trim()) {
       throw new Error("Email is required and must be a string");
     }
 
@@ -23,13 +23,13 @@ authenticator.use(
     }
 
     // verify the user
-    return await verifyUser(mail, password);
+    return await verifyUser(email, password);
   }),
   "user-pass",
 );
 
-async function verifyUser(mail: string, password: string) {
-  const user = await User.findOne({ mail }).select("+password");
+async function verifyUser(email: string, password: string) {
+  const user = await User.findOne({ email }).select("+password");
   if (!user) {
     throw new Error("No user found with this email.");
     // throw new AuthorizationError("No user found with this email.");
