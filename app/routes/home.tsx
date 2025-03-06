@@ -1,18 +1,10 @@
 // app/routes/home.tsx
 import type { Route } from "./+types/home";
+import { Link } from "react-router";
 import { Form, redirect } from "react-router";
 import { sessionStorage } from "~/services/session.server";
 import Book from "~/models/Book";
-import mongoose from "mongoose";
-
-type LoaderData = {
-  dbName: string;
-  genres?: {
-    [genre: string]: any[]; // array of books for each genre
-  };
-  searchResults?: any[];
-  query?: string;
-};
+import mongoose, { Types } from "mongoose";
 
 export async function loader({ request }: Route.LoaderArgs) {
   // 1) Check if user is logged in
@@ -42,9 +34,14 @@ export async function loader({ request }: Route.LoaderArgs) {
       .limit(20)
       .lean();
 
+    // Convert the _id to a string before sending to the client
+    const transformedSearchResults = searchResults.map((book) => ({
+      ...book,
+      _id: book._id.toString(),
+    }));
+
     return {
-      dbName: mongoose.connection.name,
-      searchResults,
+      searchResults: transformedSearchResults,
       query,
     };
   } else {
@@ -64,14 +61,13 @@ export async function loader({ request }: Route.LoaderArgs) {
     }
 
     return {
-      dbName: mongoose.connection.name,
       genres,
     };
   }
 }
 
 export default function Home({ loaderData }: Route.ComponentProps) {
-  const { dbName, genres, searchResults, query } = loaderData;
+  const { genres, searchResults, query } = loaderData;
 
   return (
     <div className="flex flex-col min-h-screen">
@@ -96,9 +92,6 @@ export default function Home({ loaderData }: Route.ComponentProps) {
 
       <main className="p-4 flex-grow">
         <h1 className="text-xl font-bold mb-4">Welcome to Book Space</h1>
-        <p className="text-gray-600 mb-6">
-          Connected to database: <strong>{dbName}</strong>
-        </p>
 
         {/* If user searched, show search results */}
         {searchResults ? (
@@ -109,22 +102,21 @@ export default function Home({ loaderData }: Route.ComponentProps) {
             {searchResults.length > 0 ? (
               <ul className="space-y-2">
                 {searchResults.map((book: any) => (
-                  <li
-                    key={book._id}
-                    className="p-3 border rounded flex items-start"
-                  >
-                    <img
-                      src={book.coverImage?.url}
-                      alt={book.title}
-                      className="w-12 h-16 object-cover mr-3"
-                    />
-                    <div>
-                      <h3 className="font-medium">{book.title}</h3>
-                      <p className="text-sm text-gray-500">
-                        by {book.author?.join(", ")} | {book.releaseYear}
-                      </p>
-                    </div>
-                  </li>
+                  <Link key={book._id.toString()} to={`/books/${book._id}`}>
+                    <li className="p-3 border rounded flex items-start">
+                      <img
+                        src={book.coverImage?.url}
+                        alt={book.title}
+                        className="w-12 h-16 object-cover mr-3"
+                      />
+                      <div>
+                        <h3 className="font-medium">{book.title}</h3>
+                        <p className="text-sm text-gray-500">
+                          by {book.author?.join(", ")} | {book.releaseYear}
+                        </p>
+                      </div>
+                    </li>
+                  </Link>
                 ))}
               </ul>
             ) : (
@@ -146,7 +138,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
                     <div className="flex space-x-4 overflow-x-auto">
                       {books.map((book) => (
                         <div
-                          key={book._id}
+                          key={book._id.toString()}
                           className="w-36 flex-shrink-0 border p-2 rounded"
                         >
                           <img

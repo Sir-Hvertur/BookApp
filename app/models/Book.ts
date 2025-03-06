@@ -24,7 +24,7 @@ const bookSchema = new Schema(
 );
 
 export type BookType = InferSchemaType<typeof bookSchema> & {
-  _id: Types.ObjectId;
+  _id: mongoose.Types.ObjectId;
 };
 
 const Book = model<BookType>("Book", bookSchema);

@@ -49,7 +49,7 @@ userSchema.pre("save", async function (next) {
 
 // Infer TypeScript type from schema
 export type UserType = InferSchemaType<typeof userSchema> & {
-  _id: Types.ObjectId;
+  _id: mongoose.Types.ObjectId;
 };
 
 const User = model<UserType>("User", userSchema);
