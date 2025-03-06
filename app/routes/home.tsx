@@ -57,7 +57,12 @@ export async function loader({ request }: Route.LoaderArgs) {
         { $match: { genres: g } },
         { $sample: { size: 3 } },
       ]);
-      genres[g] = books;
+
+      // Convert the _id to a string before sending to the client
+      genres[g] = books.map((book) => ({
+        ...book,
+        _id: book._id.toString(),
+      }));
     }
 
     return {
@@ -68,6 +73,7 @@ export async function loader({ request }: Route.LoaderArgs) {
 
 export default function Home({ loaderData }: Route.ComponentProps) {
   const { genres, searchResults, query } = loaderData;
+  console.log(genres);
 
   return (
     <div className="flex flex-col min-h-screen">
