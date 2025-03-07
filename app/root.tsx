@@ -5,10 +5,13 @@ import {
   Outlet,
   Scripts,
   ScrollRestoration,
+  data,
 } from "react-router";
 
 import type { Route } from "./+types/root";
 import "./app.css";
+import Nav from "~/components/navbar";
+import { sessionStorage } from "./services/session.server";
 
 export const links: Route.LinksFunction = () => [
   { rel: "preconnect", href: "https://fonts.googleapis.com" },
@@ -41,8 +44,24 @@ export function Layout({ children }: { children: React.ReactNode }) {
   );
 }
 
-export default function App() {
-  return <Outlet />;
+export async function loader({ request }: Route.LoaderArgs) {
+  const session = await sessionStorage.getSession(
+    request.headers.get("cookie"),
+  );
+  const authUserId = session.get("authUserId");
+
+  return data({ authUserId });
+}
+
+export default function App({ loaderData }: Route.ComponentProps) {
+  console.log(loaderData);
+
+  return (
+    <>
+      {loaderData?.authUserId ? <Nav /> : ""}
+      <Outlet />
+    </>
+  );
 }
 
 export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {

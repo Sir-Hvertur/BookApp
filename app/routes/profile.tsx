@@ -139,29 +139,13 @@ export default function Profile({
             type="submit"
             className="w-full flex items-center justify-center space-x-2 bg-[var(--color-primary)]
                        text-white py-3 rounded-md hover:bg-[var(--color-primary-dark)]
-                       transition-colors"
+                       transition-colors mb-16"
           >
             <LogOut className="w-5 h-5" />
             <span>Log Out</span>
           </button>
         </Form>
       </div>
-
-      {/* Bottom navigation (if desired) */}
-      <nav className="border-t bg-white p-2 flex justify-around">
-        <button className="flex flex-col items-center text-gray-600">
-          <Home className="w-6 h-6" />
-          <span className="text-xs">Home</span>
-        </button>
-        <button className="flex flex-col items-center text-gray-600">
-          <Search className="w-6 h-6" />
-          <span className="text-xs">Search</span>
-        </button>
-        <button className="flex flex-col items-center text-gray-900">
-          <UserIcon className="w-6 h-6" />
-          <span className="text-xs">Profile</span>
-        </button>
-      </nav>
     </div>
   );
 }
