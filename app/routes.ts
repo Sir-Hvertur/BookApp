@@ -7,4 +7,5 @@ export default [
   route("profile", "routes/profile.tsx"),
   route("home", "routes/home.tsx"),
   route("books/:id", "routes/book-detail.tsx"),
+  route("genres/:id", "routes/book-genres.tsx"),
 ] satisfies RouteConfig;
