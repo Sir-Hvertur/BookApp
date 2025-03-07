@@ -5,6 +5,7 @@ import { sessionStorage } from "~/services/session.server";
 import User from "~/models/User";
 import { ChevronLeft } from "lucide-react";
 import type { Route } from "./+types/saved-books";
+import type { BookType } from "~/models/Book";
 
 export async function loader({ request }: Route.LoaderArgs) {
   // Ensure the user is logged in
@@ -24,7 +25,7 @@ export async function loader({ request }: Route.LoaderArgs) {
   }
 
   // Transform savedBooks to convert _id to string
-  const savedBooks = (user.savedBooks || []).map((book) => ({
+  const savedBooks = (user.savedBooks as unknown as BookType[]).map((book) => ({
     ...book,
     _id: book._id.toString(),
   }));
