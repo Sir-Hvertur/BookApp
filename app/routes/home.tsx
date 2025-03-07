@@ -73,7 +73,6 @@ export async function loader({ request }: Route.LoaderArgs) {
 
 export default function Home({ loaderData }: Route.ComponentProps) {
   const { genres, searchResults, query } = loaderData;
-  console.log(genres);
 
   return (
     <div className="flex flex-col min-h-screen">
@@ -96,7 +95,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
         </Form>
       </header>
 
-      <main className="p-4 flex-grow">
+      <main className="p-4 flex-grow mb-12">
         <h1 className="text-xl font-bold mb-4">Welcome to Book Space</h1>
 
         {/* If user searched, show search results */}
@@ -108,7 +107,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
             {searchResults.length > 0 ? (
               <ul className="space-y-2">
                 {searchResults.map((book: any) => (
-                  <Link key={book._id.toString()} to={`/books/${book._id}`}>
+                  <Link key={book._id} to={`/books/${book._id}`}>
                     <li className="p-3 border rounded flex items-start">
                       <img
                         src={book.coverImage?.url}
@@ -136,16 +135,29 @@ export default function Home({ loaderData }: Route.ComponentProps) {
               Object.keys(genres).map((genre) => {
                 const books = genres[genre];
                 if (!books || books.length === 0) return null;
+
                 return (
                   <div key={genre} className="mb-6">
-                    <h2 className="text-lg font-semibold mb-2 capitalize">
-                      {genre} Picks
-                    </h2>
-                    <div className="flex space-x-4 overflow-x-auto">
-                      {books.map((book) => (
-                        <div
-                          key={book._id.toString()}
-                          className="w-36 flex-shrink-0 border p-2 rounded"
+                    {/* Genre heading + "More >" link */}
+                    <div className="flex items-center mb-2 px-4">
+                      <h2 className="text-lg font-semibold capitalize">
+                        {genre} Picks
+                      </h2>
+                      <Link
+                        to={`/genres/${genre}`}
+                        className="text-blue-500 text-sm ml-auto lg:ml-4"
+                      >
+                        More &gt;
+                      </Link>
+                    </div>
+
+                    {/* Horizontal scroll container */}
+                    <div className="flex overflow-x-auto gap-4 px-4">
+                      {books.map((book: any) => (
+                        <Link
+                          key={book._id}
+                          to={`/books/${book._id}`}
+                          className="w-36 flex-shrink-0 border p-2 rounded text-left"
                         >
                           <img
                             src={book.coverImage?.url}
@@ -156,7 +168,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
                           <p className="text-xs text-gray-500">
                             {book.author?.join(", ")}
                           </p>
-                        </div>
+                        </Link>
                       ))}
                     </div>
                   </div>
