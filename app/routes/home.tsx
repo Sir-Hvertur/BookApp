@@ -4,7 +4,6 @@ import { Link } from "react-router";
 import { Form, redirect } from "react-router";
 import { sessionStorage } from "~/services/session.server";
 import Book from "~/models/Book";
-import mongoose, { Types } from "mongoose";
 
 export async function loader({ request }: Route.LoaderArgs) {
   // 1) Check if user is logged in

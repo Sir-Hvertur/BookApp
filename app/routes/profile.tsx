@@ -1,6 +1,6 @@
 // app/routes/profile.tsx
 import type { Route } from "./+types/profile";
-import { Form, redirect } from "react-router";
+import { Form, redirect, NavLink } from "react-router";
 import { sessionStorage } from "~/services/session.server";
 import User, { type UserType } from "~/models/User";
 
@@ -94,13 +94,16 @@ export default function Profile({
       <div className="mt-6 px-4">
         <ul className="space-y-2">
           <li>
-            <button className="w-full flex items-center justify-between px-4 py-3 bg-white rounded-md shadow-sm">
+            <NavLink
+              to="/savedbooks"
+              className="w-full flex items-center justify-between px-4 py-3 bg-white rounded-md shadow-sm"
+            >
               <div className="flex items-center space-x-3">
                 <Bookmark className="w-5 h-5 text-gray-700" />
                 <span className="text-gray-800">Saved books</span>
               </div>
               <ChevronRight className="w-5 h-5 text-gray-400" />
-            </button>
+            </NavLink>
           </li>
           <li>
             <button className="w-full flex items-center justify-between px-4 py-3 bg-white rounded-md shadow-sm">
