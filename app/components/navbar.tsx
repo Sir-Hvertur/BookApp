@@ -15,7 +15,7 @@ export default function BottomNav() {
   ];
 
   return (
-    <nav className="fixed bottom-0 w-full bg-white border-t border-gray-200">
+    <nav className="fixed bottom-0 w-full bg-white border-t border-gray-200 z-50">
       <div className="flex justify-around items-center h-16">
         {navItems.map(({ label, icon: Icon, to }) => {
           // Highlight active nav item if path matches

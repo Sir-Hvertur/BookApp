@@ -47,8 +47,18 @@ export async function loader({ request }: Route.LoaderArgs) {
   } else {
     // 3) Random picks by genre
     // For example, let's pick 3 genres you want to highlight
-    const highlightGenres = ["Fantasy", "Romance", "Fiction"];
-
+    const highlightGenres = [
+      "Fantasy",
+      "Romance",
+      "Fiction",
+      "Mystery",
+      "Science Fiction",
+      "Nonfiction",
+      "Young Adult",
+      "Historical Fiction",
+      "Thriller",
+      "Horror",
+    ];
     // For each genre, we'll get 3 random books
     const genres: { [genre: string]: any[] } = {};
 
