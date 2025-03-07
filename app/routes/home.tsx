@@ -4,9 +4,10 @@ import { Link } from "react-router";
 import { Form, redirect } from "react-router";
 import { sessionStorage } from "~/services/session.server";
 import Book from "~/models/Book";
+import User from "~/models/User";
+import { Bookmark } from "lucide-react";
 
 export async function loader({ request }: Route.LoaderArgs) {
-  // 1) Check if user is logged in
   const session = await sessionStorage.getSession(
     request.headers.get("cookie"),
   );
@@ -15,11 +16,13 @@ export async function loader({ request }: Route.LoaderArgs) {
     throw redirect("/signin");
   }
 
-  // 2) Get the query param (if any)
   const url = new URL(request.url);
   const query = url.searchParams.get("q")?.trim() || "";
 
-  // If there's a query, perform a search. Otherwise, get random picks by genre.
+  // Get the user so we know which books they've saved
+  const user = await User.findById(authUserId).lean();
+  const savedBookIds = user?.savedBooks?.map((id) => id.toString()) ?? [];
+
   if (query) {
     // Search by title, author, or genre (case-insensitive)
     const searchRegex = new RegExp(query, "i");
@@ -33,10 +36,11 @@ export async function loader({ request }: Route.LoaderArgs) {
       .limit(20)
       .lean();
 
-    // Convert the _id to a string before sending to the client
+    // Convert _id to string and set isSaved
     const transformedSearchResults = searchResults.map((book) => ({
       ...book,
       _id: book._id.toString(),
+      isSaved: savedBookIds.includes(book._id.toString()),
     }));
 
     return {
@@ -113,24 +117,64 @@ export default function Home({ loaderData }: Route.ComponentProps) {
             <h2 className="text-lg font-semibold mb-2">
               Search results for: “{query}”
             </h2>
+
             {searchResults.length > 0 ? (
-              <ul className="space-y-2">
-                {searchResults.map((book: any) => (
-                  <Link key={book._id} to={`/books/${book._id}`}>
-                    <li className="p-3 border rounded flex items-start">
+              <ul className="space-y-4">
+                {searchResults.map((book) => (
+                  <li
+                    key={book._id}
+                    className="border rounded p-3 flex items-start space-x-3"
+                  >
+                    {/* Cover image & main info */}
+                    <Link to={`/books/${book._id}`} className="flex-shrink-0">
                       <img
-                        src={book.coverImage?.url}
+                        src={book.coverImage?.url || ""}
                         alt={book.title}
-                        className="w-12 h-16 object-cover mr-3"
+                        className="w-16 h-24 object-cover"
                       />
-                      <div>
-                        <h3 className="font-medium">{book.title}</h3>
+                    </Link>
+
+                    {/* Book title, author, rating, reading mode */}
+                    <div className="flex-grow">
+                      <Link to={`/books/${book._id}`} className="block">
+                        <h3 className="font-medium text-lg">{book.title}</h3>
                         <p className="text-sm text-gray-500">
-                          by {book.author?.join(", ")} | {book.releaseYear}
+                          by {book.author?.join(", ") || "Unknown Author"}
                         </p>
+                        {/* Rating */}
+                        <div className="mt-1 flex items-center space-x-1 text-sm">
+                          <span className="font-bold">
+                            {book.rating?.toFixed(1) || "N/A"}
+                          </span>
+                          {/* Insert star icons if desired */}
+                        </div>
+                      </Link>
+
+                      {/* Reading mode button */}
+                      <div className="mt-2">
+                        <button className="border border-gray-300 px-3 py-1 text-sm rounded hover:bg-gray-100">
+                          Reading mode
+                        </button>
                       </div>
-                    </li>
-                  </Link>
+                    </div>
+
+                    {/* Bookmark icon on the right to toggle save */}
+                    <Form method="post" replace>
+                      <input type="hidden" name="bookId" value={book._id} />
+                      <button
+                        type="submit"
+                        name="_action"
+                        value="toggleSave"
+                        className="text-gray-600 hover:text-gray-900"
+                      >
+                        <Bookmark
+                          className="w-5 h-5"
+                          color={book.isSaved ? "#ff9900" : "#666"}
+                          fill={book.isSaved ? "#ff9900" : "none"}
+                        />
+                      </button>
+                    </Form>
+                  </li>
                 ))}
               </ul>
             ) : (
@@ -188,4 +232,40 @@ export default function Home({ loaderData }: Route.ComponentProps) {
       </main>
     </div>
   );
+}
+
+export async function action({ request }: Route.ActionArgs) {
+  const session = await sessionStorage.getSession(
+    request.headers.get("cookie"),
+  );
+  const authUserId = session.get("authUserId");
+  if (!authUserId) {
+    throw redirect("/signin");
+  }
+
+  const formData = await request.formData();
+  const _action = formData.get("_action");
+  const bookId = formData.get("bookId");
+
+  if (_action === "toggleSave" && bookId) {
+    const user = await User.findById(authUserId);
+    if (!user) throw new Error("User not found");
+
+    // Toggle logic
+    const index = user.savedBooks.findIndex(
+      (id) => id.toString() === bookId.toString(),
+    );
+    if (index >= 0) {
+      user.savedBooks.splice(index, 1); // remove
+    } else {
+      user.savedBooks.push(bookId as any); // add
+    }
+    await user.save();
+
+    // Optionally redirect back with the same query so the user remains on results
+    const url = new URL(request.url);
+    return redirect(url.pathname + url.search);
+  }
+
+  return null;
 }
