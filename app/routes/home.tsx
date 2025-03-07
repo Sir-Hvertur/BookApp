@@ -144,8 +144,9 @@ export default function Home({ loaderData }: Route.ComponentProps) {
                         {/* Rating */}
                         <div className="mt-1 flex items-center space-x-1 text-sm">
                           <span className="font-bold">
-                            {book.rating?.toFixed(1) || "N/A"}
+                            {book.rating?.toFixed(2) || "N/A"}
                           </span>
+                          <span className="text-yellow-500">★</span>
                           {/* Insert star icons if desired */}
                         </div>
                       </Link>

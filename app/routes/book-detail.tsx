@@ -108,7 +108,8 @@ export default function BookDetailPage({ loaderData }: Route.ComponentProps) {
       <div className="flex items-center justify-center space-x-6 mb-4 text-sm">
         {/* Rating */}
         <div className="flex items-center space-x-1">
-          <span className="font-bold">{rating?.toFixed(1) || "N/A"}</span>
+          <span className="font-bold">{rating?.toFixed(2) || "N/A"}</span>
+          <span className="text-yellow-500">★</span>
         </div>
         {/* Genre */}
         <div className="text-gray-700">{genres?.[0] || "No Genre"}</div>
