@@ -1,9 +1,12 @@
-import { Form, Link, redirect, useNavigate } from "react-router";
+import { Form, Link, redirect, useFetcher, useNavigate } from "react-router";
 import Book from "~/models/Book";
 import { sessionStorage } from "~/services/session.server";
 import type { Route } from "./+types/book-detail";
 import User from "~/models/User";
+import Review from "~/models/Review";
 import { Bookmark, ChevronLeft } from "lucide-react";
+import React from "react";
+import SimilarBooks from "~/components/SimilarBooks";
 
 export async function loader({ request, params }: Route.LoaderArgs) {
   const session = await sessionStorage.getSession(
@@ -24,7 +27,7 @@ export async function loader({ request, params }: Route.LoaderArgs) {
     throw new Response("Book not found", { status: 404 });
   }
 
-  // Convert the _id to a string for the transformedBook
+  // Convert the _id to a string
   const transformedBook = { ...book, _id: book._id.toString() };
 
   // Fetch user to see if book is in savedBooks
@@ -36,7 +39,7 @@ export async function loader({ request, params }: Route.LoaderArgs) {
   // Check if this book is already saved
   const isSaved = user.savedBooks?.some((savedId) => savedId.toString() === id);
 
-  // 1) Find books by the same author (assuming `author` is an array)
+  // 1) Find books by the same author
   const booksBySameAuthor = await Book.find({
     author: { $in: book.author || [] },
     _id: { $ne: book._id }, // exclude current
@@ -52,11 +55,9 @@ export async function loader({ request, params }: Route.LoaderArgs) {
   // 2) Find similar books by genre using a randomly selected genre.
   let booksBySameGenre = [];
   if (book.genres && book.genres.length > 0) {
-    // Randomly select one genre from the book's genres
     const randomGenre =
       book.genres[Math.floor(Math.random() * book.genres.length)];
 
-    // Fetch up to 5 books from that genre, excluding the current book.
     booksBySameGenre = await Book.aggregate([
       {
         $match: {
@@ -67,8 +68,7 @@ export async function loader({ request, params }: Route.LoaderArgs) {
       { $sample: { size: 5 } },
     ]);
 
-    // If there are less than 3 books and there are other genres available,
-    // fetch additional books from the remaining genres.
+    // If fewer than 3, fetch more from other genres
     if (booksBySameGenre.length < 3 && book.genres.length > 1) {
       const remainingGenres = book.genres.filter((g) => g !== randomGenre);
       const alreadyFetchedIds = booksBySameGenre.map((b) => b._id);
@@ -91,17 +91,46 @@ export async function loader({ request, params }: Route.LoaderArgs) {
     _id: b._id.toString(),
   }));
 
+  // 3) Fetch reviews for this book (new)
+  const rawReviews = await Review.find({ book: id })
+    .populate("user", "name avatarUrl") // get the user's name & avatar
+    .sort({ createdAt: -1 }) // newest first
+    .lean();
+
+  // Convert _id and user._id to strings
+  const reviews = rawReviews.map((r) => ({
+    ...r,
+    _id: r._id.toString(),
+    user: r.user
+      ? {
+          ...r.user,
+          _id: r.user._id.toString(),
+        }
+      : null,
+  }));
+
   return {
     book: transformedBook,
     isSaved,
     booksBySameAuthor: transformedByAuthor,
     booksBySameGenre: transformedByGenre,
+    reviews,
   };
 }
 
 export default function BookDetailPage({ loaderData }: Route.ComponentProps) {
   const navigate = useNavigate();
-  const { book, isSaved, booksBySameAuthor, booksBySameGenre } = loaderData;
+  const {
+    book,
+    isSaved,
+    booksBySameAuthor,
+    booksBySameGenre,
+    reviews = [],
+  } = loaderData;
+
+  // Freeze similar books on the initial render.
+  // This value is set only once and won't update when loaderData changes.
+  const [similarBooks] = React.useState(booksBySameGenre);
 
   const {
     _id,
@@ -114,11 +143,35 @@ export default function BookDetailPage({ loaderData }: Route.ComponentProps) {
     description,
   } = book;
 
+  const fetcher = useFetcher();
+  // If the fetcher just updated a review, we can find it in fetcher.data
+  // e.g. { review: {...} }
+  const updatedReview = fetcher.data?.review;
+
+  //store reviews in state or recompute them
+  // when fetcher returns an updated object:
+  const [localReviews, setLocalReviews] = React.useState(reviews);
+
+  React.useEffect(() => {
+    if (fetcher.data && fetcher.data.review?._id) {
+      setLocalReviews((prev) => {
+        const exists = prev.some((r) => r._id === fetcher.data.review._id);
+        if (exists) {
+          return prev.map((r) =>
+            r._id === fetcher.data.review._id ? fetcher.data.review : r,
+          );
+        } else {
+          // Prepend the new review so it appears at the top
+          return [fetcher.data.review, ...prev];
+        }
+      });
+    }
+  }, [fetcher.data]);
+
   return (
     <div className="p-4 flex flex-col min-h-screen bg-neutral-50">
       {/* Top bar with arrow (left) and bookmark (right) */}
       <div className="flex items-center justify-between mb-4">
-        {/* Arrow to go back */}
         <button
           onClick={() => navigate(-1)}
           className="text-gray-700 hover:text-gray-900"
@@ -127,7 +180,7 @@ export default function BookDetailPage({ loaderData }: Route.ComponentProps) {
         </button>
 
         {/* Bookmark Form */}
-        <Form method="post">
+        <fetcher.Form method="post">
           <input type="hidden" name="bookId" value={_id} />
           <button type="submit" name="_action" value="toggleSave">
             <Bookmark
@@ -136,7 +189,7 @@ export default function BookDetailPage({ loaderData }: Route.ComponentProps) {
               fill={isSaved ? "#ff9900" : "none"}
             />
           </button>
-        </Form>
+        </fetcher.Form>
       </div>
 
       {/* Cover & Title */}
@@ -164,14 +217,11 @@ export default function BookDetailPage({ loaderData }: Route.ComponentProps) {
 
       {/* Info Row */}
       <div className="flex items-center justify-center space-x-6 mb-4 text-sm">
-        {/* Rating */}
         <div className="flex items-center space-x-1">
           <span className="font-bold">{rating?.toFixed(2) || "N/A"}</span>
           <span className="text-yellow-500">★</span>
         </div>
-        {/* Genre */}
         <div className="text-gray-700">{genres?.[0] || "No Genre"}</div>
-        {/* Page count */}
         <div className="text-gray-700">{pageCount || 0} pages</div>
       </div>
 
@@ -209,30 +259,99 @@ export default function BookDetailPage({ loaderData }: Route.ComponentProps) {
       )}
 
       {/* Similar books by genre */}
-      {booksBySameGenre && booksBySameGenre.length > 0 && (
-        <div className="mb-14">
-          <h2 className="text-md font-medium mb-2">
-            Similar books you might like
-          </h2>
 
-          <div className="flex space-x-4 overflow-x-auto">
-            {booksBySameGenre.map((b) => (
-              <Link
-                to={`/books/${b._id}`}
-                key={b._id}
-                className="min-w-[120px] flex flex-col items-center"
-              >
+      <SimilarBooks books={similarBooks} />
+
+      {/* Reviews Section */}
+      <div className="mb-8">
+        <h2 className="text-md font-medium mb-2">Reviews</h2>
+        {reviews.length > 0 ? (
+          localReviews.map((review: any) => (
+            <div key={review._id} className="bg-white p-4 mb-2 rounded shadow">
+              {/* User info, date, rating */}
+              <div className="flex items-center mb-2">
                 <img
-                  src={b.coverImage?.url ?? ""}
-                  alt={b.title}
-                  className="w-24 h-36 object-cover mb-1 shadow"
+                  src={review.user?.avatarUrl || "/default-avatar.jpeg"}
+                  alt={review.user?.name || "User"}
+                  className="w-8 h-8 rounded-full mr-2"
                 />
-                <p className="text-sm text-center">{b.title}</p>
-              </Link>
-            ))}
+                <div>
+                  <p className="font-semibold">
+                    {review.user?.name || "Deleted User"}
+                  </p>
+                  <p className="text-xs text-gray-500">
+                    {new Date(review.createdAt).toLocaleDateString("en-GB", {
+                      year: "numeric",
+                      month: "long",
+                      day: "numeric",
+                    })}
+                  </p>
+                </div>
+              </div>
+              {/* Review content */}
+              <div className="text-sm text-gray-700 whitespace-pre-line">
+                {review.content}
+              </div>
+              {/* Helpful/Not helpful */}
+              <div className="flex items-center space-x-4 text-xs mt-2">
+                <fetcher.Form method="post">
+                  <input type="hidden" name="reviewId" value={review._id} />
+                  <button type="submit" name="_action" value="helpful">
+                    Helpful ({review.helpfulVotes.length || 0})
+                  </button>
+                </fetcher.Form>
+                <fetcher.Form method="post">
+                  <input type="hidden" name="reviewId" value={review._id} />
+                  <button type="submit" name="_action" value="notHelpful">
+                    Not helpful ({review.notHelpfulVotes.length || 0})
+                  </button>
+                </fetcher.Form>
+              </div>
+            </div>
+          ))
+        ) : (
+          <p className="text-sm text-gray-600">No reviews yet.</p>
+        )}
+      </div>
+
+      {/* Write a Review */}
+      <div className="mb-8 bg-white p-4 rounded shadow">
+        <h3 className="text-md font-medium mb-2">Write a Review</h3>
+        <fetcher.Form method="post">
+          <input type="hidden" name="bookId" value={_id} />
+          <textarea
+            name="content"
+            rows={3}
+            className="w-full border border-gray-300 rounded p-2 mb-2"
+            placeholder="What did you think of this book?"
+          />
+          <div className="flex items-center space-x-2 mb-2">
+            <label htmlFor="rating" className="text-sm">
+              Rating:
+            </label>
+            <select
+              name="rating"
+              id="rating"
+              className="border border-gray-300 rounded p-1 text-sm w-32 bg-white"
+            >
+              <option value="0">0 - No rating</option>
+              <option value="1">1 - Poor</option>
+              <option value="2">2 - Fair</option>
+              <option value="3">3 - Good</option>
+              <option value="4">4 - Very good</option>
+              <option value="5">5 - Excellent</option>
+            </select>
           </div>
-        </div>
-      )}
+          <button
+            type="submit"
+            name="_action"
+            value="postReview"
+            className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700"
+          >
+            Submit
+          </button>
+        </fetcher.Form>
+      </div>
     </div>
   );
 }
@@ -242,13 +361,107 @@ export async function action({ request, params }: Route.ActionArgs) {
     request.headers.get("cookie"),
   );
   const authUserId = session.get("authUserId");
-  if (!authUserId) {
-    throw redirect("/signin");
-  }
+  if (!authUserId) throw redirect("/signin");
 
   const formData = await request.formData();
   const _action = formData.get("_action");
   const bookId = formData.get("bookId");
+
+  if (_action === "postReview" && bookId) {
+    const content = formData.get("content")?.toString() || "";
+    const rating = Number(formData.get("rating")) || 0;
+
+    // Check if the user already wrote a review for this book.
+    let review = await Review.findOne({ user: authUserId, book: bookId });
+
+    if (review) {
+      // Update the existing review.
+      review.content = content;
+      review.rating = rating;
+      await review.save();
+    } else {
+      // Create a new review.
+      review = new Review({
+        user: authUserId,
+        book: bookId,
+        rating,
+        content,
+      });
+      await review.save();
+    }
+
+    // Optionally update the user's reviews array if needed.
+    const user = await User.findById(authUserId);
+    if (user && !user.reviews.includes(review._id)) {
+      user.reviews.push(review._id);
+      await user.save();
+    }
+
+    // Re-fetch the updated review and populate the user field
+    const updatedReview = await Review.findById(review._id)
+      .populate("user", "name avatarUrl")
+      .lean({ virtuals: true });
+
+    return new Response(JSON.stringify({ review: updatedReview }), {
+      status: 200,
+      headers: { "Content-Type": "application/json" },
+    });
+  }
+
+  if (_action === "helpful" || _action === "notHelpful") {
+    const reviewId = formData.get("reviewId")?.toString();
+    if (!reviewId) return null;
+
+    const review = await Review.findById(reviewId);
+    if (!review) return null;
+
+    // Remove user from the opposite vote array first
+    if (_action === "helpful") {
+      review.notHelpfulVotes = review.notHelpfulVotes.filter(
+        (id) => id.toString() !== authUserId,
+      );
+      // Toggle user in helpfulVotes
+      if (review.helpfulVotes.some((id) => id.toString() === authUserId)) {
+        // user already voted helpful => remove
+        review.helpfulVotes = review.helpfulVotes.filter(
+          (id) => id.toString() !== authUserId,
+        );
+      } else {
+        // user has not voted => add
+        review.helpfulVotes.push(authUserId);
+      }
+    } else {
+      // notHelpful
+      review.helpfulVotes = review.helpfulVotes.filter(
+        (id) => id.toString() !== authUserId,
+      );
+      // Toggle user in notHelpfulVotes
+      if (review.notHelpfulVotes.some((id) => id.toString() === authUserId)) {
+        // user already voted notHelpful => remove
+        review.notHelpfulVotes = review.notHelpfulVotes.filter(
+          (id) => id.toString() !== authUserId,
+        );
+      } else {
+        review.notHelpfulVotes.push(authUserId);
+      }
+    }
+
+    await review.save();
+
+    // Re-fetch the updated review (with user + virtual fields)
+    const updated = await Review.findById(reviewId)
+      .populate("user", "name avatarUrl")
+      .lean({ virtuals: true });
+
+    // Return JSON so the client can update in place
+    return new Response(JSON.stringify({ review: updated }), {
+      status: 200,
+      headers: { "Content-Type": "application/json" },
+    });
+  }
+
+  // For "toggleSave", "postReview", etc. you can still do normal logic
+  // ...
 
   if (_action === "toggleSave" && bookId) {
     const user = await User.findById(authUserId);
