@@ -3,6 +3,7 @@ import type { Route } from "./+types/profile";
 import { Form, redirect, NavLink } from "react-router";
 import { sessionStorage } from "~/services/session.server";
 import User, { type UserType } from "~/models/User";
+import Review from "~/models/Review"; // Import the Review model
 
 // Lucide icons
 import {
@@ -27,16 +28,19 @@ export async function loader({ request }: Route.LoaderArgs) {
   // Fetch user from DB
   const user = await User.findById(authUserId).lean();
 
-  // Return the user data as loaderData
-  return Response.json({ user });
+  // Count the number of reviews the user has made
+  const reviewsCount = await Review.countDocuments({ user: authUserId });
+
+  // Return both user data and reviews count
+  return Response.json({ user, reviewsCount });
 }
 
 export default function Profile({
   loaderData,
 }: {
-  loaderData: { user: UserType };
+  loaderData: { user: UserType; reviewsCount: number };
 }) {
-  const { user } = loaderData;
+  const { user, reviewsCount } = loaderData;
 
   return (
     <div className="flex flex-col h-screen bg-white p-6">
@@ -62,7 +66,7 @@ export default function Profile({
           {/* Stats row */}
           <div className="flex space-x-6 mt-4">
             <div className="flex flex-col items-center">
-              <span className="text-lg font-bold">0</span>
+              <span className="text-lg font-bold">{reviewsCount}</span>
               <span className="text-sm text-gray-600">Reviews</span>
             </div>
             <div className="flex flex-col items-center">
