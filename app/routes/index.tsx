@@ -2,31 +2,21 @@ import type { Route } from "./+types/index";
 import mongoose from "mongoose";
 import Book from "~/models/Book";
 import User from "~/models/User";
-import { Link } from "react-router"; // For React Router v6/v7
+import { data, Link, redirect } from "react-router";
+import { sessionStorage } from "~/services/session.server";
 
-export function meta({}: Route.MetaArgs) {
-  return [
-    { title: "Book Space" },
-    { name: "description", content: "Welcome to Book Space!" },
-  ];
+export async function loader({ request }: Route.LoaderArgs) {
+  const session = await sessionStorage.getSession(
+    request.headers.get("cookie"),
+  );
+  const authUserId = session.get("authUserId");
+  if (authUserId) {
+    throw redirect("/home");
+  }
+  return data(null);
 }
 
-export async function loader({}: Route.LoaderArgs) {
-  // Keep or remove these if needed
-  const users = await User.find().lean();
-  const books = await Book.find().lean();
-
-  return {
-    dbName: mongoose.connection.name,
-    modelNames: mongoose.connection.modelNames(),
-    books,
-    users,
-  };
-}
-
-export default function Index({ loaderData }: Route.ComponentProps) {
-  // const { dbName, modelNames, users, books } = loaderData; // if needed
-
+export default function Index() {
   return (
     <div className="flex flex-col h-screen bg-white p-6">
       {/* Main content up top */}

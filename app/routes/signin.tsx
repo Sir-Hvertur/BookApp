@@ -10,7 +10,7 @@ export async function loader({ request }: Route.LoaderArgs) {
   );
   const authUserId = session.get("authUserId");
   if (authUserId) {
-    throw redirect("/");
+    throw redirect("/home");
   }
   return data(null);
 }
