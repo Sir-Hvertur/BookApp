@@ -34,6 +34,10 @@ export async function loader({ request }: Route.LoaderArgs) {
     (review) => ({
       ...review,
       _id: review._id.toString(),
+      book: {
+        ...review.book,
+        _id: review.book._id.toString(),
+      },
     }),
   );
 
@@ -58,68 +62,71 @@ export default function MyReviewsPage({ loaderData }: Route.ComponentProps) {
       <main className="p-4">
         <div className="space-y-4">
           {reviews.map((review) => (
-            <div
-              key={review._id.toString()}
-              className="bg-white p-4 rounded shadow"
-            >
-              <div className="flex items-start">
-                {/* Book cover */}
-                <img
-                  src={review.book?.coverImage?.url || "/placeholder-book.png"}
-                  alt={review.book?.title || "Book cover"}
-                  className="w-14 h-20 object-cover mr-4"
-                />
+            <div key={review._id} className="bg-white p-4 rounded shadow">
+              <Link to={`/books/${review.book._id}`}>
+                <div className="flex items-start">
+                  {/* Book cover */}
+                  <img
+                    src={
+                      review.book?.coverImage?.url || "/placeholder-book.png"
+                    }
+                    alt={review.book?.title || "Book cover"}
+                    className="w-14 h-20 object-cover mr-4"
+                  />
 
-                {/* Right side: Title, rating, date, snippet */}
-                <div className="flex-1">
-                  {/* Top row: Title and date */}
-                  <div className="flex justify-between items-start">
-                    <div>
-                      <h2 className="font-semibold text-sm sm:text-base">
-                        {review.book?.title}
-                      </h2>
-                      {/* Star rating */}
-                      <div className="flex items-center space-x-1 text-yellow-500 mt-1">
-                        {Array.from({ length: 5 }, (_, i) => (
-                          <svg
-                            key={i}
-                            className="w-4 h-4"
-                            fill={
-                              i < (review.rating || 0) ? "currentColor" : "none"
-                            }
-                            stroke="currentColor"
-                            strokeWidth={2}
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            viewBox="0 0 24 24"
-                          >
-                            <path d="M12 17.27l5.18 3.05-1.64-6.07L20 9.24l-6.09-.52L12 3 10.09 8.72 4 9.24l4.46 4.99-1.64 6.07L12 17.27z" />
-                          </svg>
-                        ))}
+                  {/* Right side: Title, rating, date, snippet */}
+                  <div className="flex-1">
+                    {/* Top row: Title and date */}
+                    <div className="flex justify-between items-start">
+                      <div>
+                        <h2 className="font-semibold text-sm sm:text-base">
+                          {review.book?.title}
+                        </h2>
+                        {/* Star rating */}
+                        <div className="flex items-center space-x-1 text-yellow-500 mt-1">
+                          {Array.from({ length: 5 }, (_, i) => (
+                            <svg
+                              key={i}
+                              className="w-4 h-4"
+                              fill={
+                                i < (review.rating || 0)
+                                  ? "currentColor"
+                                  : "none"
+                              }
+                              stroke="currentColor"
+                              strokeWidth={2}
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              viewBox="0 0 24 24"
+                            >
+                              <path d="M12 17.27l5.18 3.05-1.64-6.07L20 9.24l-6.09-.52L12 3 10.09 8.72 4 9.24l4.46 4.99-1.64 6.07L12 17.27z" />
+                            </svg>
+                          ))}
+                        </div>
+                      </div>
+
+                      {/* Date */}
+                      <div className="flex flex-col items-end space-y-1">
+                        <span className="text-xs text-gray-500">
+                          {new Date(review.createdAt).toLocaleDateString(
+                            "en-GB",
+                            {
+                              year: "numeric",
+                              month: "long",
+                              day: "numeric",
+                            },
+                          )}
+                        </span>
                       </div>
                     </div>
 
-                    {/* Date */}
-                    <div className="flex flex-col items-end space-y-1">
-                      <span className="text-xs text-gray-500">
-                        {new Date(review.createdAt).toLocaleDateString(
-                          "en-GB",
-                          {
-                            year: "numeric",
-                            month: "long",
-                            day: "numeric",
-                          },
-                        )}
-                      </span>
-                    </div>
+                    {/* Review snippet */}
+                    <p className="text-sm text-gray-700 mt-2 line-clamp-3">
+                      {review.content}
+                    </p>
                   </div>
-
-                  {/* Review snippet */}
-                  <p className="text-sm text-gray-700 mt-2 line-clamp-3">
-                    {review.content}
-                  </p>
                 </div>
-              </div>
+              </Link>
             </div>
           ))}
         </div>
