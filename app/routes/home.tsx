@@ -199,7 +199,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
                       </h2>
                       <Link
                         to={`/genres/${genre}`}
-                        className="text-blue-500 text-sm ml-auto lg:ml-4"
+                        className=" text-sm ml-auto lg:ml-4"
                       >
                         More &gt;
                       </Link>

@@ -10,4 +10,5 @@ export default [
   route("genres/:id", "routes/book-genres.tsx"),
   route("savedbooks", "routes/saved-books.tsx"),
   route("myreviews", "routes/my-reviews.tsx"),
+  route("genres", "routes/genres.tsx"),
 ] satisfies RouteConfig;
