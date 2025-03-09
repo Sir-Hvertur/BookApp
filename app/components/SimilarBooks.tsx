@@ -28,7 +28,6 @@ const SimilarBooks: React.FC<SimilarBooksProps> = React.memo(({ books }) => (
             alt={b.title}
             className="w-24 h-36 object-cover mb-1 shadow"
           />
-          <p className="text-sm text-center">{b.title}</p>
         </Link>
       ))}
     </div>

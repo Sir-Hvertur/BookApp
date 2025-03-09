@@ -251,7 +251,6 @@ export default function BookDetailPage({ loaderData }: Route.ComponentProps) {
                   alt={b.title}
                   className="w-24 h-36 object-cover mb-1 shadow"
                 />
-                <p className="text-sm text-center">{b.title}</p>
               </Link>
             ))}
           </div>

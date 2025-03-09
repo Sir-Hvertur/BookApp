@@ -191,7 +191,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
                 if (!books || books.length === 0) return null;
 
                 return (
-                  <div key={genre} className="mb-6">
+                  <div key={genre} className="mb-12">
                     {/* Genre heading + "More >" link */}
                     <div className="flex items-center mb-2 px-4">
                       <h2 className="text-lg font-semibold capitalize">
@@ -218,10 +218,6 @@ export default function Home({ loaderData }: Route.ComponentProps) {
                             alt={book.title}
                             className="w-full h-48 object-cover mb-2"
                           />
-                          <p className="text-sm font-medium">{book.title}</p>
-                          <p className="text-xs text-gray-500">
-                            {book.author?.join(", ")}
-                          </p>
                         </Link>
                       ))}
                     </div>
