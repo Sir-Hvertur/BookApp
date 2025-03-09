@@ -359,7 +359,19 @@ export default function BookDetailPage({ loaderData }: Route.ComponentProps) {
       {/* Write a Review */}
       <div className="mb-8 bg-white p-4 rounded shadow">
         <h3 className="text-md font-medium mb-2">Write a Review</h3>
-        <fetcher.Form method="post">
+        <fetcher.Form
+          method="post"
+          onSubmit={(e) => {
+            const form = e.currentTarget;
+            const content = form.content.value.trim();
+            const rating = Number(form.rating.value);
+
+            if (!content || rating < 1) {
+              e.preventDefault();
+              alert("Please write a review and select a star rating first!");
+            }
+          }}
+        >
           <input type="hidden" name="bookId" value={_id} />
           <textarea
             name="content"
@@ -369,6 +381,8 @@ export default function BookDetailPage({ loaderData }: Route.ComponentProps) {
           />
 
           <StarRatingSelect />
+          {/* If server responded with an error, show it here */}
+
           <button
             type="submit"
             name="_action"
@@ -399,6 +413,17 @@ export async function action({ request, params }: Route.ActionArgs) {
   if (_action === "postReview" && bookId) {
     const content = formData.get("content")?.toString() || "";
     const rating = Number(formData.get("rating")) || 0;
+
+    // Check for missing content or rating before submitting review
+    if (!content || rating < 1) {
+      return new Response(
+        JSON.stringify({
+          error:
+            "Please write a review and select a star rating before submitting.",
+        }),
+        { status: 400 },
+      );
+    }
 
     // Check if the user already wrote a review for this book.
     let review = await Review.findOne({ user: authUserId, book: bookId });

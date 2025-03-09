@@ -1,12 +1,13 @@
-// app/routes/book-genres.tsx (or "genres/$id.tsx" if using file-based routing)
+// app/routes/book-genres.tsx (or "genres/$id.tsx")
 
-import type { Route } from "./+types/book-genres"; // <-- Adjust if using a typed route approach
+import type { Route } from "./+types/book-genres";
 import { useLoaderData, Link } from "react-router";
 import { redirect } from "react-router";
 import { sessionStorage } from "~/services/session.server";
 import Book from "~/models/Book";
 import mongoose from "mongoose";
 import { StarRating } from "~/components/starRating";
+import { ChevronLeft } from "lucide-react";
 
 export async function loader({ request, params }: Route.LoaderArgs) {
   // 1) Check if user is logged in
@@ -24,14 +25,13 @@ export async function loader({ request, params }: Route.LoaderArgs) {
     throw new Error("Genre not specified.");
   }
 
-  // 3) Fetch 10 books in this genre (random sample)
-  // If you want the same 3 from the homepage plus 7 more, you'd do more logic here.
+  // 3) Fetch up to 10 books in this genre (random sample)
   const books = await Book.aggregate([
     { $match: { genres: genre } },
     { $sample: { size: 10 } },
   ]);
 
-  // Convert _id to string for the client
+  // Convert _id to string
   const transformedBooks = books.map((book) => ({
     ...book,
     _id: book._id.toString(),
@@ -44,55 +44,63 @@ export async function loader({ request, params }: Route.LoaderArgs) {
 }
 
 export default function BookGenres() {
-  // 4) Get data from loader
   const { genre, books } = useLoaderData<typeof loader>();
 
   return (
-    <div className="p-4 mb-12">
-      {/* Page Title */}
-      <h1 className="text-2xl font-bold mb-4 capitalize">{genre} Books</h1>
+    <div className="flex flex-col min-h-screen bg-white">
+      {/* Top Bar */}
+      <header className="flex items-center justify-between p-4 border-b bg-white w-full">
+        <Link to="/profile" className="text-gray-700 hover:text-gray-900">
+          <ChevronLeft className="w-6 h-6" />
+        </Link>
+        <h1 className="text-xl font-bold capitalize">{genre}</h1>
+        <div className="w-6 h-6" />
+      </header>
 
       {/* Book List */}
-      <div className="space-y-4">
-        {books.map((book) => (
-          <div
-            key={book._id}
-            className="flex items-start bg-white rounded shadow p-4"
-          >
-            {/* Cover Image */}
-            <Link to={`/books/${book._id}`}>
-              <img
-                src={book.coverImage?.url}
-                alt={book.title}
-                className="w-16 h-24 object-cover mr-4"
-              />
-            </Link>
-
-            {/* Book Info */}
-            <div className="flex flex-col">
-              {/* Title */}
-              <Link to={`/books/${book._id}`} className="text-lg font-semibold">
-                {book.title}
+      <main className="p-4 flex-grow">
+        <div className="space-y-4">
+          {books.map((book) => (
+            <div
+              key={book._id}
+              className="flex items-start bg-white rounded shadow p-4"
+            >
+              {/* Cover Image */}
+              <Link to={`/books/${book._id}`}>
+                <img
+                  src={book.coverImage?.url}
+                  alt={book.title}
+                  className="w-16 h-24 object-cover mr-4"
+                />
               </Link>
-              {/* Author(s) */}
-              <p className="text-sm text-gray-600">
-                by{" "}
-                {Array.isArray(book.author)
-                  ? book.author.join(", ")
-                  : book.author}
-              </p>
 
-              {/* Star Rating */}
-              <div className="flex items-center mt-2">
-                <StarRating rating={book.rating} />
-                <span className="ml-2 text-sm text-gray-600">
-                  {book.rating.toFixed(2)}
-                </span>
+              {/* Book Info */}
+              <div className="flex flex-col">
+                <Link
+                  to={`/books/${book._id}`}
+                  className="text-lg font-semibold"
+                >
+                  {book.title}
+                </Link>
+                <p className="text-sm text-gray-600">
+                  by{" "}
+                  {Array.isArray(book.author)
+                    ? book.author.join(", ")
+                    : book.author}
+                </p>
+
+                {/* Star Rating */}
+                <div className="flex items-center mt-2">
+                  <StarRating rating={book.rating} />
+                  <span className="ml-2 text-sm text-gray-600">
+                    {book.rating?.toFixed(2)}
+                  </span>
+                </div>
               </div>
             </div>
-          </div>
-        ))}
-      </div>
+          ))}
+        </div>
+      </main>
     </div>
   );
 }
