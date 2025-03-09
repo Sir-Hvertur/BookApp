@@ -3,7 +3,7 @@ import type { Route } from "./+types/index";
 import mongoose from "mongoose";
 import Book from "~/models/Book";
 import User from "~/models/User";
-import { Link } from "react-router"; // Make sure to import from react-router-dom
+import { Link } from "react-router"; // For React Router v6/v7
 
 export function meta({}: Route.MetaArgs) {
   return [
@@ -12,8 +12,8 @@ export function meta({}: Route.MetaArgs) {
   ];
 }
 
-// Loader fetches seeded books (you can keep or remove if no longer needed)
 export async function loader({}: Route.LoaderArgs) {
+  // Keep or remove these if needed
   const users = await User.find().lean();
   const books = await Book.find().lean();
 
@@ -26,34 +26,36 @@ export async function loader({}: Route.LoaderArgs) {
 }
 
 export default function Home({ loaderData }: Route.ComponentProps) {
-  // If you need the data from loader, destructure it here:
-  // const { dbName, modelNames, users, books } = loaderData;
+  // const { dbName, modelNames, users, books } = loaderData; // if needed
 
   return (
-    <div className="flex flex-col items-center justify-center min-h-screen bg-white p-6">
-      <div className="flex flex-col items-center max-w-xs w-full mx-auto">
+    <div className="flex flex-col h-screen bg-white p-6">
+      {/* Main content up top */}
+      <div className="max-w-xs w-full mx-auto">
         <h1 className="font-semibold text-6xl text-left w-full -mb-4">Book</h1>
-
         <div className="flex items-center mb-6 w-full h-auto">
           <img
             src="books.svg"
             alt="Book Space Logo"
             className="mr-2 w-32 h-auto"
           />
-          <span>
-            <h1 className="font-semibold text-6xl text-left w-full -ml-12 mb-8">
-              Space
-            </h1>
-          </span>
+          <h1 className="font-semibold text-6xl text-left w-full -ml-12 mb-8">
+            Space
+          </h1>
         </div>
-        <h1 className="text-2xl font-bold mb-2">Dive in with Book Space</h1>
-        <p className="text-gray-600 mb-8">Where books meet connection</p>
+        <div className="text-left text-xl mb-12 mt-12">
+          <p>Where books meet connection</p>
+          <p>Dive in with Book Space,</p>
+        </div>
+      </div>
 
+      {/* Button pinned to the bottom */}
+      <div className="mt-auto max-w-xs w-full mx-auto">
         <Link
           to="/signin"
-          className="w-full bg-[var(--color-primary)] text-white
-                 font-medium py-3 rounded-md hover:bg-[var(--color-primary-dark)]
-                 transition-colors text-center"
+          className="block w-full bg-[var(--color-primary)] text-white
+                     font-medium py-3 rounded-md text-center
+                     hover:bg-[var(--color-primary-dark)] transition-colors"
         >
           Get started
         </Link>
