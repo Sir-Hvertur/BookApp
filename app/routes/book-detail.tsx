@@ -7,7 +7,7 @@ import Review from "~/models/Review";
 import { Bookmark, ChevronLeft } from "lucide-react";
 import React from "react";
 import SimilarBooks from "~/components/SimilarBooks";
-
+import StarRatingSelect from "~/components/starRatingSelect";
 export async function loader({ request, params }: Route.LoaderArgs) {
   const session = await sessionStorage.getSession(
     request.headers.get("cookie"),
@@ -324,28 +324,15 @@ export default function BookDetailPage({ loaderData }: Route.ComponentProps) {
             className="w-full border border-gray-300 rounded p-2 mb-2"
             placeholder="What did you think of this book?"
           />
-          <div className="flex items-center space-x-2 mb-2">
-            <label htmlFor="rating" className="text-sm">
-              Rating:
-            </label>
-            <select
-              name="rating"
-              id="rating"
-              className="border border-gray-300 rounded p-1 text-sm w-32 bg-white"
-            >
-              <option value="0">0 - No rating</option>
-              <option value="1">1 - Poor</option>
-              <option value="2">2 - Fair</option>
-              <option value="3">3 - Good</option>
-              <option value="4">4 - Very good</option>
-              <option value="5">5 - Excellent</option>
-            </select>
-          </div>
+
+          <StarRatingSelect />
           <button
             type="submit"
             name="_action"
             value="postReview"
-            className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700"
+            className="block w-full bg-[var(--color-primary)] text-white
+            font-medium py-3 rounded-md text-center
+            hover:bg-[var(--color-primary-dark)] transition-colors mb-12 mt-6"
           >
             Submit
           </button>
