@@ -4,7 +4,7 @@ import { sessionStorage } from "~/services/session.server";
 import type { Route } from "./+types/book-detail";
 import User from "~/models/User";
 import Review from "~/models/Review";
-import { Bookmark, ChevronLeft } from "lucide-react";
+import { Bookmark, ChevronLeft, ThumbsDown, ThumbsUp } from "lucide-react";
 import React from "react";
 import SimilarBooks from "~/components/SimilarBooks";
 import StarRatingSelect from "~/components/starRatingSelect";
@@ -292,17 +292,34 @@ export default function BookDetailPage({ loaderData }: Route.ComponentProps) {
                 {review.content}
               </div>
               {/* Helpful/Not helpful */}
+              {/* Helpful/Not helpful */}
               <div className="flex items-center space-x-4 text-xs mt-2">
                 <fetcher.Form method="post">
                   <input type="hidden" name="reviewId" value={review._id} />
-                  <button type="submit" name="_action" value="helpful">
-                    Helpful ({review.helpfulVotes.length || 0})
+                  <button
+                    type="submit"
+                    name="_action"
+                    value="helpful"
+                    className="flex items-center space-x-1 whitespace-nowrap"
+                  >
+                    <ThumbsUp className="w-4 h-4" />
+                    <span className="inline-block min-w-[2rem] text-center">
+                      {review.helpfulVotes.length || 0}
+                    </span>
                   </button>
                 </fetcher.Form>
                 <fetcher.Form method="post">
                   <input type="hidden" name="reviewId" value={review._id} />
-                  <button type="submit" name="_action" value="notHelpful">
-                    Not helpful ({review.notHelpfulVotes.length || 0})
+                  <button
+                    type="submit"
+                    name="_action"
+                    value="notHelpful"
+                    className="flex items-center space-x-1 whitespace-nowrap"
+                  >
+                    <ThumbsDown className="w-4 h-4" />
+                    <span className="inline-block min-w-[2rem] text-center">
+                      {review.notHelpfulVotes.length || 0}
+                    </span>
                   </button>
                 </fetcher.Form>
               </div>
