@@ -110,13 +110,16 @@ export default function Profile({
               </button>
             </li>
             <li>
-              <button className="w-full flex items-center justify-between px-4 py-3 bg-white rounded-md shadow-sm">
+              <NavLink
+                to="/myreviews"
+                className="w-full flex items-center justify-between px-4 py-3 bg-white rounded-md shadow-sm"
+              >
                 <div className="flex items-center space-x-3">
                   <Star className="w-5 h-5 text-gray-700" />
                   <span className="text-gray-800">My reviews</span>
                 </div>
                 <ChevronRight className="w-5 h-5 text-gray-400" />
-              </button>
+              </NavLink>
             </li>
           </ul>
         </div>
