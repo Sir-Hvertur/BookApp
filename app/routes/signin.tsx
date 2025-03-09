@@ -17,8 +17,11 @@ export async function loader({ request }: Route.LoaderArgs) {
 
 export default function SignIn({ actionData }: Route.ComponentProps) {
   return (
-    <div className="flex flex-col h-screen px-6 py-8 bg-white">
-      <Form method="post" className="flex flex-col flex-grow">
+    <div className="flex flex-col h-screen bg-white p-6">
+      <Form
+        method="post"
+        className="flex flex-col flex-grow max-w-xs w-full mx-auto"
+      >
         {/* Top section: Heading + Inputs + Error */}
         <div>
           <h1 className="text-2xl font-semibold mb-1">Welcome,</h1>

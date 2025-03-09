@@ -1,4 +1,3 @@
-// app/routes/home.tsx
 import type { Route } from "./+types/index";
 import mongoose from "mongoose";
 import Book from "~/models/Book";
@@ -25,7 +24,7 @@ export async function loader({}: Route.LoaderArgs) {
   };
 }
 
-export default function Home({ loaderData }: Route.ComponentProps) {
+export default function Index({ loaderData }: Route.ComponentProps) {
   // const { dbName, modelNames, users, books } = loaderData; // if needed
 
   return (

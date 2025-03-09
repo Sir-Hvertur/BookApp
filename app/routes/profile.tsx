@@ -13,9 +13,6 @@ import {
   LogOut,
   ChevronRight,
   Settings,
-  Home,
-  Search,
-  User as UserIcon,
 } from "lucide-react";
 
 export async function loader({ request }: Route.LoaderArgs) {
@@ -28,11 +25,7 @@ export async function loader({ request }: Route.LoaderArgs) {
   }
 
   // Fetch user from DB
-  const user = await User.findById(authUserId)
-    // .populate("followers")
-    // .populate("following")
-    // .populate("reviews")
-    .lean();
+  const user = await User.findById(authUserId).lean();
 
   // Return the user data as loaderData
   return Response.json({ user });
@@ -46,119 +39,109 @@ export default function Profile({
   const { user } = loaderData;
 
   return (
-    <div className="flex flex-col min-h-screen bg-neutral-50">
-      {/* Top bar / Header */}
-      <header className="flex items-center justify-between p-4 border-b bg-white">
-        <h1 className="text-xl font-bold">Profile</h1>
-        <button className="text-gray-700 hover:text-gray-900">
-          <Settings className="w-6 h-6" />
-        </button>
-      </header>
+    <div className="flex flex-col h-screen bg-white p-6">
+      <div className="max-w-xs w-full mx-auto flex flex-col h-full">
+        {/* Top bar / Header */}
+        <header className="flex items-center justify-between p-4 border-b bg-white">
+          <h1 className="text-xl font-bold">Profile</h1>
+          <button className="text-gray-700 hover:text-gray-900">
+            <Settings className="w-6 h-6" />
+          </button>
+        </header>
 
-      {/* User info */}
-      <div className="flex flex-col items-center mt-4">
-        {/* Avatar */}
-        <img
-          src={user.avatarUrl || "/default-avatar.jpeg"}
-          alt="Avatar"
-          className="w-20 h-20 rounded-full object-cover mb-2"
-        />
-        {/* Name + handle */}
-        <h2 className="text-lg font-semibold">{user.name}</h2>
-        <p className="text-sm text-gray-500">@{user.email}</p>
+        {/* User info */}
+        <div className="flex flex-col items-center mt-4">
+          <img
+            src={user.avatarUrl || "/default-avatar.jpeg"}
+            alt="Avatar"
+            className="w-20 h-20 rounded-full object-cover mb-2"
+          />
+          <h2 className="text-lg font-semibold">{user.name}</h2>
+          <p className="text-sm text-gray-500">@{user.email}</p>
 
-        {/* Stats row */}
-        <div className="flex space-x-6 mt-4">
-          <div className="flex flex-col items-center">
-            <span className="text-lg font-bold">
-              {/* {user.reviews?.length ?? 0} */}0
-            </span>
-            <span className="text-sm text-gray-600">Reviews</span>
-          </div>
-          <div className="flex flex-col items-center">
-            <span className="text-lg font-bold">
-              {/* {user.followers?.length ?? 0} */}0
-            </span>
-            <span className="text-sm text-gray-600">Followers</span>
-          </div>
-          <div className="flex flex-col items-center">
-            <span className="text-lg font-bold">
-              {/* {user.following?.length ?? 0} */}0
-            </span>
-            <span className="text-sm text-gray-600">Following</span>
+          {/* Stats row */}
+          <div className="flex space-x-6 mt-4">
+            <div className="flex flex-col items-center">
+              <span className="text-lg font-bold">0</span>
+              <span className="text-sm text-gray-600">Reviews</span>
+            </div>
+            <div className="flex flex-col items-center">
+              <span className="text-lg font-bold">0</span>
+              <span className="text-sm text-gray-600">Followers</span>
+            </div>
+            <div className="flex flex-col items-center">
+              <span className="text-lg font-bold">0</span>
+              <span className="text-sm text-gray-600">Following</span>
+            </div>
           </div>
         </div>
-      </div>
 
-      {/* Menu items */}
-      <div className="mt-6 px-4">
-        <ul className="space-y-2">
-          <li>
-            <NavLink
-              to="/savedbooks"
-              className="w-full flex items-center justify-between px-4 py-3 bg-white rounded-md shadow-sm"
+        {/* Menu items */}
+        <div className="mt-6 px-4">
+          <ul className="space-y-2">
+            <li>
+              <NavLink
+                to="/savedbooks"
+                className="w-full flex items-center justify-between px-4 py-3 bg-white rounded-md shadow-sm"
+              >
+                <div className="flex items-center space-x-3">
+                  <Bookmark className="w-5 h-5 text-gray-700" />
+                  <span className="text-gray-800">Saved books</span>
+                </div>
+                <ChevronRight className="w-5 h-5 text-gray-400" />
+              </NavLink>
+            </li>
+            <li>
+              <button className="w-full flex items-center justify-between px-4 py-3 bg-white rounded-md shadow-sm">
+                <div className="flex items-center space-x-3">
+                  <FileText className="w-5 h-5 text-gray-700" />
+                  <span className="text-gray-800">My notes and quotes</span>
+                </div>
+                <ChevronRight className="w-5 h-5 text-gray-400" />
+              </button>
+            </li>
+            <li>
+              <button className="w-full flex items-center justify-between px-4 py-3 bg-white rounded-md shadow-sm">
+                <div className="flex items-center space-x-3">
+                  <BookOpen className="w-5 h-5 text-gray-700" />
+                  <span className="text-gray-800">My books</span>
+                </div>
+                <ChevronRight className="w-5 h-5 text-gray-400" />
+              </button>
+            </li>
+            <li>
+              <button className="w-full flex items-center justify-between px-4 py-3 bg-white rounded-md shadow-sm">
+                <div className="flex items-center space-x-3">
+                  <Star className="w-5 h-5 text-gray-700" />
+                  <span className="text-gray-800">My reviews</span>
+                </div>
+                <ChevronRight className="w-5 h-5 text-gray-400" />
+              </button>
+            </li>
+          </ul>
+        </div>
+
+        {/* Logout button */}
+        <div className="mt-auto px-4 py-4">
+          <Form method="post">
+            <button
+              type="submit"
+              className="w-full flex items-center justify-center space-x-2 bg-[var(--color-primary)] text-white py-3 rounded-md hover:bg-[var(--color-primary-dark)] transition-colors mb-16"
             >
-              <div className="flex items-center space-x-3">
-                <Bookmark className="w-5 h-5 text-gray-700" />
-                <span className="text-gray-800">Saved books</span>
-              </div>
-              <ChevronRight className="w-5 h-5 text-gray-400" />
-            </NavLink>
-          </li>
-          <li>
-            <button className="w-full flex items-center justify-between px-4 py-3 bg-white rounded-md shadow-sm">
-              <div className="flex items-center space-x-3">
-                <FileText className="w-5 h-5 text-gray-700" />
-                <span className="text-gray-800">My notes and quotes</span>
-              </div>
-              <ChevronRight className="w-5 h-5 text-gray-400" />
+              <LogOut className="w-5 h-5" />
+              <span>Log Out</span>
             </button>
-          </li>
-          <li>
-            <button className="w-full flex items-center justify-between px-4 py-3 bg-white rounded-md shadow-sm">
-              <div className="flex items-center space-x-3">
-                <BookOpen className="w-5 h-5 text-gray-700" />
-                <span className="text-gray-800">My books</span>
-              </div>
-              <ChevronRight className="w-5 h-5 text-gray-400" />
-            </button>
-          </li>
-          <li>
-            <button className="w-full flex items-center justify-between px-4 py-3 bg-white rounded-md shadow-sm">
-              <div className="flex items-center space-x-3">
-                <Star className="w-5 h-5 text-gray-700" />
-                <span className="text-gray-800">My reviews</span>
-              </div>
-              <ChevronRight className="w-5 h-5 text-gray-400" />
-            </button>
-          </li>
-        </ul>
-      </div>
-
-      {/* Logout button */}
-      <div className="mt-auto px-4 py-4">
-        <Form method="post">
-          <button
-            type="submit"
-            className="w-full flex items-center justify-center space-x-2 bg-[var(--color-primary)]
-                       text-white py-3 rounded-md hover:bg-[var(--color-primary-dark)]
-                       transition-colors mb-16"
-          >
-            <LogOut className="w-5 h-5" />
-            <span>Log Out</span>
-          </button>
-        </Form>
+          </Form>
+        </div>
       </div>
     </div>
   );
 }
 
 export async function action({ request }: Route.ActionArgs) {
-  // Get the session
   const session = await sessionStorage.getSession(
     request.headers.get("cookie"),
   );
-  // Destroy the session and redirect to the signin page
   return redirect("/signin", {
     headers: { "Set-Cookie": await sessionStorage.destroySession(session) },
   });
