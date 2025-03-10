@@ -10,6 +10,8 @@ import {
   ThumbsDown,
   ThumbsUp,
   SquarePen,
+  ChevronRight,
+  ChevronDown,
 } from "lucide-react";
 import React from "react";
 import SimilarBooks from "~/components/SimilarBooks";
@@ -154,15 +156,18 @@ export default function BookDetailPage({ loaderData }: Route.ComponentProps) {
   // Initialize local reviews state and editing flag
   const [localReviews, setLocalReviews] = React.useState(reviews);
   const [editing, setEditing] = React.useState(() => {
-    // If no review exists for the current user, allow writing a review immediately
     return !reviews.find((r) => r.user?._id === currentUserId);
   });
+
+  // State for review pagination
+  const [reviewsToShow, setReviewsToShow] = React.useState(2);
 
   // Reset reviews and editing state when switching to a different book
   React.useEffect(() => {
     setLocalReviews(reviews);
     const userReview = reviews.find((r) => r.user?._id === currentUserId);
     setEditing(!userReview);
+    setReviewsToShow(2);
   }, [book._id, reviews, currentUserId]);
 
   // Update local reviews when a new review is added or an existing one is updated
@@ -281,7 +286,7 @@ export default function BookDetailPage({ loaderData }: Route.ComponentProps) {
       <div className="mb-16">
         <h2 className="text-md font-medium mb-2">Reviews</h2>
         {localReviews.length > 0 ? (
-          localReviews.map((review: any) => (
+          localReviews.slice(0, reviewsToShow).map((review: any) => (
             <div
               key={review._id}
               className="bg-white p-4 mb-2 rounded shadow relative"
@@ -325,7 +330,6 @@ export default function BookDetailPage({ loaderData }: Route.ComponentProps) {
                     </span>
                   </div>
                 </div>
-                {/* Absolute positioned edit button for the current user's review */}
                 {review.user?._id === currentUserId && (
                   <button
                     onClick={() => setEditing((prev) => !prev)}
@@ -336,7 +340,6 @@ export default function BookDetailPage({ loaderData }: Route.ComponentProps) {
                 )}
               </div>
               <ReadMore text={review.content || ""} />
-
               <div className="flex items-center space-x-4 text-xs mt-2">
                 <fetcher.Form method="post">
                   <input type="hidden" name="reviewId" value={review._id} />
@@ -372,6 +375,18 @@ export default function BookDetailPage({ loaderData }: Route.ComponentProps) {
         ) : (
           <p className="text-sm text-gray-600">No reviews yet.</p>
         )}
+
+        <div className="flex justify-center">
+          {localReviews.length > reviewsToShow && (
+            <button
+              onClick={() => setReviewsToShow(reviewsToShow + 5)}
+              className="mt-4 text-blue-500"
+            >
+              More reviews
+              <ChevronDown className="w-4 h-4 inline-block ml-1" />
+            </button>
+          )}
+        </div>
       </div>
 
       {/* Write / Edit Review Section */}
@@ -431,7 +446,6 @@ export async function action({ request, params }: Route.ActionArgs) {
     const content = formData.get("content")?.toString() || "";
     const rating = Number(formData.get("rating")) || 0;
 
-    // Check for missing content or rating before submitting review
     if (!content || rating < 1) {
       return new Response(
         JSON.stringify({
@@ -442,16 +456,13 @@ export async function action({ request, params }: Route.ActionArgs) {
       );
     }
 
-    // Check if the user already wrote a review for this book.
     let review = await Review.findOne({ user: authUserId, book: bookId });
 
     if (review) {
-      // Update the existing review.
       review.content = content;
       review.rating = rating;
       await review.save();
     } else {
-      // Create a new review.
       review = new Review({
         user: authUserId,
         book: bookId,
@@ -461,14 +472,12 @@ export async function action({ request, params }: Route.ActionArgs) {
       await review.save();
     }
 
-    // Optionally update the user's reviews array if needed.
     const user = await User.findById(authUserId);
     if (user && !user.reviews.includes(review._id)) {
       user.reviews.push(review._id);
       await user.save();
     }
 
-    // Re-fetch the updated review and populate the user field
     const updatedReview = await Review.findById(review._id)
       .populate("user", "name avatarUrl")
       .lean({ virtuals: true });
@@ -486,29 +495,22 @@ export async function action({ request, params }: Route.ActionArgs) {
     const review = await Review.findById(reviewId);
     if (!review) return null;
 
-    // Remove user from the opposite vote array first
     if (_action === "helpful") {
       review.notHelpfulVotes = review.notHelpfulVotes.filter(
         (id) => id.toString() !== authUserId,
       );
-      // Toggle user in helpfulVotes
       if (review.helpfulVotes.some((id) => id.toString() === authUserId)) {
-        // user already voted helpful => remove
         review.helpfulVotes = review.helpfulVotes.filter(
           (id) => id.toString() !== authUserId,
         );
       } else {
-        // user has not voted => add
         review.helpfulVotes.push(authUserId);
       }
     } else {
-      // notHelpful
       review.helpfulVotes = review.helpfulVotes.filter(
         (id) => id.toString() !== authUserId,
       );
-      // Toggle user in notHelpfulVotes
       if (review.notHelpfulVotes.some((id) => id.toString() === authUserId)) {
-        // user already voted notHelpful => remove
         review.notHelpfulVotes = review.notHelpfulVotes.filter(
           (id) => id.toString() !== authUserId,
         );
@@ -519,35 +521,28 @@ export async function action({ request, params }: Route.ActionArgs) {
 
     await review.save();
 
-    // Re-fetch the updated review (with user + virtual fields)
     const updated = await Review.findById(reviewId)
       .populate("user", "name avatarUrl")
       .lean({ virtuals: true });
 
-    // Return JSON so the client can update in place
     return new Response(JSON.stringify({ review: updated }), {
       status: 200,
       headers: { "Content-Type": "application/json" },
     });
   }
 
-  // For "toggleSave", "postReview", etc. you can still do normal logic
-  // ...
-
   if (_action === "toggleSave" && bookId) {
     const user = await User.findById(authUserId);
     if (!user) throw new Error("User not found");
 
-    // Toggle logic
     const index = user.savedBooks.findIndex((id) => id.toString() === bookId);
     if (index >= 0) {
-      user.savedBooks.splice(index, 1); // remove from saved
+      user.savedBooks.splice(index, 1);
     } else {
-      user.savedBooks.push(bookId as any); // add to saved
+      user.savedBooks.push(bookId as any);
     }
     await user.save();
 
-    // Redirect back to the same page to see updated state
     return redirect(`/books/${params.id}`);
   }
 
