@@ -11,8 +11,10 @@ import seedDatabase from "./db/seedDatabase.server";
 
 export const streamTimeout = 5_000;
 
-connectDb();
-await seedDatabase();
+(async () => {
+  connectDb();
+  await seedDatabase();
+})();
 
 export default function handleRequest(
   request: Request,
