@@ -148,13 +148,19 @@ export default function Profile() {
       <header className="flex items-center justify-between p-4 border-b bg-white w-full">
         <h1 className="text-xl font-bold">Profile</h1>
         <button
-          className="text-gray-700 hover:text-gray-900"
+          className="flex items-center text-gray-700 hover:text-gray-900"
           onClick={handleEditButtonClick}
         >
           {editMode ? (
-            <Save className="w-6 h-6" />
+            <>
+              <span className="mr-2">Save</span>
+              <Save className="w-6 h-6" />
+            </>
           ) : (
-            <Settings className="w-6 h-6" />
+            <>
+              <span className="mr-2">Edit</span>
+              <Settings className="w-6 h-6" />
+            </>
           )}
         </button>
       </header>
