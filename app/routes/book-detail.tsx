@@ -14,6 +14,7 @@ import {
 import React from "react";
 import SimilarBooks from "~/components/SimilarBooks";
 import StarRatingSelect from "~/components/starRatingSelect";
+import ReadMore from "~/components/ReadMore";
 
 export async function loader({ request, params }: Route.LoaderArgs) {
   const session = await sessionStorage.getSession(
@@ -246,9 +247,7 @@ export default function BookDetailPage({ loaderData }: Route.ComponentProps) {
       {/* Description */}
       <div className="bg-white p-4 rounded shadow flex-grow mb-8">
         <h2 className="text-lg font-medium mb-2">Description</h2>
-        <p className="text-sm text-gray-700 whitespace-pre-line">
-          {description}
-        </p>
+        <ReadMore text={description || ""} />
       </div>
 
       {/* Other books by the same author */}
@@ -336,9 +335,8 @@ export default function BookDetailPage({ loaderData }: Route.ComponentProps) {
                   </button>
                 )}
               </div>
-              <div className="text-sm text-gray-700 whitespace-pre-line">
-                {review.content}
-              </div>
+              <ReadMore text={review.content || ""} />
+
               <div className="flex items-center space-x-4 text-xs mt-2">
                 <fetcher.Form method="post">
                   <input type="hidden" name="reviewId" value={review._id} />
@@ -397,7 +395,7 @@ export default function BookDetailPage({ loaderData }: Route.ComponentProps) {
             <input type="hidden" name="bookId" value={_id} />
             <textarea
               name="content"
-              rows={3}
+              rows={5}
               defaultValue={currentUserReview?.content || ""}
               className="w-full border border-gray-300 rounded p-2 mb-2"
               placeholder="What did you think of this book?"
