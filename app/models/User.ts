@@ -7,29 +7,19 @@ const userSchema = new Schema(
     name: { type: String, required: true },
     email: { type: String, required: true, unique: true },
     password: { type: String, required: true },
-
-    // Profile avatar, rating, etc.
-    avatarUrl: {
-      type: String,
-      default: "", // or a default placeholder
-    },
+    avatarUrl: { type: String, default: "" },
     ratingBadge: Number,
-
-    // Book & notes references
-    // "myBooks": books the user owns or has created
     myBooks: [{ type: Schema.Types.ObjectId, ref: "Book" }],
-
-    // "savedBooks": books the user saved or wants to read
     savedBooks: [{ type: Schema.Types.ObjectId, ref: "Book" }],
-
-    // "notesAndQuotes": references to a separate Note/Quote model
     notesAndQuotes: [{ type: Schema.Types.ObjectId, ref: "Note" }],
-
-    // "reviews": references to a separate Review model
     reviews: [{ type: Schema.Types.ObjectId, ref: "Review" }],
-
-    // "readingSessions": references to a separate ReadingSession model
     readingSessions: [{ type: Schema.Types.ObjectId, ref: "ReadingSession" }],
+    // New: Reading Goals
+    readingGoals: {
+      daily: { type: Number, default: 0 },
+      monthly: { type: Number, default: 0 },
+      yearly: { type: Number, default: 0 },
+    },
   },
   {
     timestamps: true,
