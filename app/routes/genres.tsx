@@ -1,10 +1,29 @@
-// app/routes/genre.tsx
-import type { Route } from "./+types/genres";
-import { Link } from "react-router";
-import { useNavigate } from "react-router";
+import React from "react";
+import { Link, useNavigate } from "react-router";
 import { ChevronLeft } from "lucide-react";
 
-export default function GenrePage({}: Route.ComponentProps) {
+// A simple image wrapper that shows a skeleton placeholder until the image loads.
+function ImageWithPlaceholder({ src, alt, className = "" }: any) {
+  const [loaded, setLoaded] = React.useState(false);
+
+  return (
+    <div className={`relative ${className}`}>
+      {!loaded && (
+        <div className="absolute inset-0 flex items-center justify-center bg-gray-200 animate-pulse">
+          <span className="sr-only">Loading image...</span>
+        </div>
+      )}
+      <img
+        src={src}
+        alt={alt}
+        className={`w-full h-full object-cover transition-opacity duration-300 ${loaded ? "opacity-100" : "opacity-0"}`}
+        onLoad={() => setLoaded(true)}
+      />
+    </div>
+  );
+}
+
+export default function GenrePage() {
   const navigate = useNavigate();
 
   return (
@@ -27,10 +46,10 @@ export default function GenrePage({}: Route.ComponentProps) {
           to="/genres/Romance"
           className="relative overflow-hidden rounded shadow"
         >
-          <img
+          <ImageWithPlaceholder
             src="/Romance.svg"
             alt="Romance"
-            className="w-full h-full object-cover"
+            className="w-full h-full"
           />
         </Link>
 
@@ -39,10 +58,10 @@ export default function GenrePage({}: Route.ComponentProps) {
           to="/genres/Thriller"
           className="relative overflow-hidden rounded shadow"
         >
-          <img
+          <ImageWithPlaceholder
             src="/Thriller.svg"
             alt="Thriller"
-            className="w-full h-full object-cover"
+            className="w-full h-full"
           />
         </Link>
 
@@ -51,10 +70,10 @@ export default function GenrePage({}: Route.ComponentProps) {
           to="/genres/Fiction"
           className="relative overflow-hidden rounded shadow"
         >
-          <img
+          <ImageWithPlaceholder
             src="/Fiction.svg"
             alt="Fiction"
-            className="w-full h-full object-cover"
+            className="w-full h-full"
           />
         </Link>
 
@@ -63,10 +82,10 @@ export default function GenrePage({}: Route.ComponentProps) {
           to="/genres/Fantasy"
           className="relative overflow-hidden rounded shadow"
         >
-          <img
+          <ImageWithPlaceholder
             src="/Fantasy.svg"
             alt="Fantasy"
-            className="w-full h-full object-cover"
+            className="w-full h-full"
           />
         </Link>
 
@@ -75,10 +94,10 @@ export default function GenrePage({}: Route.ComponentProps) {
           to="/genres/Drama"
           className="relative overflow-hidden rounded shadow"
         >
-          <img
+          <ImageWithPlaceholder
             src="/Drama.svg"
             alt="Drama"
-            className="w-full h-full object-cover"
+            className="w-full h-full"
           />
         </Link>
 
@@ -87,10 +106,10 @@ export default function GenrePage({}: Route.ComponentProps) {
           to="/genres/Classics"
           className="relative overflow-hidden rounded shadow"
         >
-          <img
+          <ImageWithPlaceholder
             src="/Classics.svg"
             alt="Classics"
-            className="w-full h-full object-cover"
+            className="w-full h-full"
           />
         </Link>
       </main>
