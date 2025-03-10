@@ -4,10 +4,17 @@ import { sessionStorage } from "~/services/session.server";
 import type { Route } from "./+types/book-detail";
 import User from "~/models/User";
 import Review from "~/models/Review";
-import { Bookmark, ChevronLeft, ThumbsDown, ThumbsUp } from "lucide-react";
+import {
+  Bookmark,
+  ChevronLeft,
+  ThumbsDown,
+  ThumbsUp,
+  SquarePen,
+} from "lucide-react";
 import React from "react";
 import SimilarBooks from "~/components/SimilarBooks";
 import StarRatingSelect from "~/components/starRatingSelect";
+
 export async function loader({ request, params }: Route.LoaderArgs) {
   const session = await sessionStorage.getSession(
     request.headers.get("cookie"),
@@ -115,6 +122,7 @@ export async function loader({ request, params }: Route.LoaderArgs) {
     booksBySameAuthor: transformedByAuthor,
     booksBySameGenre: transformedByGenre,
     reviews,
+    currentUserId: authUserId,
   };
 }
 
@@ -126,12 +134,10 @@ export default function BookDetailPage({ loaderData }: Route.ComponentProps) {
     booksBySameAuthor,
     booksBySameGenre,
     reviews = [],
+    currentUserId,
   } = loaderData;
 
-  // Freeze similar books on the initial render.
-  // This value is set only once and won't update when loaderData changes.
   const [similarBooks] = React.useState(booksBySameGenre);
-
   const {
     _id,
     title,
@@ -142,16 +148,23 @@ export default function BookDetailPage({ loaderData }: Route.ComponentProps) {
     coverImage,
     description,
   } = book;
-
   const fetcher = useFetcher();
-  // If the fetcher just updated a review, we can find it in fetcher.data
-  // e.g. { review: {...} }
-  const updatedReview = fetcher.data?.review;
 
-  //store reviews in state or recompute them
-  // when fetcher returns an updated object:
+  // Initialize local reviews state and editing flag
   const [localReviews, setLocalReviews] = React.useState(reviews);
+  const [editing, setEditing] = React.useState(() => {
+    // If no review exists for the current user, allow writing a review immediately
+    return !reviews.find((r) => r.user?._id === currentUserId);
+  });
 
+  // Reset reviews and editing state when switching to a different book
+  React.useEffect(() => {
+    setLocalReviews(reviews);
+    const userReview = reviews.find((r) => r.user?._id === currentUserId);
+    setEditing(!userReview);
+  }, [book._id, reviews, currentUserId]);
+
+  // Update local reviews when a new review is added or an existing one is updated
   React.useEffect(() => {
     if (fetcher.data && fetcher.data.review?._id) {
       setLocalReviews((prev) => {
@@ -165,12 +178,19 @@ export default function BookDetailPage({ loaderData }: Route.ComponentProps) {
           return [fetcher.data.review, ...prev];
         }
       });
+      // Hide the form after a successful submission
+      setEditing(false);
     }
   }, [fetcher.data]);
 
+  // Identify the current user's review (if any)
+  const currentUserReview = localReviews.find(
+    (r) => r.user?._id === currentUserId,
+  );
+
   return (
     <div className="p-4 flex flex-col min-h-screen bg-neutral-50">
-      {/* Top bar with arrow (left) and bookmark (right) */}
+      {/* Top bar with back arrow and bookmark */}
       <div className="flex items-center justify-between mb-4">
         <button
           onClick={() => navigate(-1)}
@@ -178,8 +198,6 @@ export default function BookDetailPage({ loaderData }: Route.ComponentProps) {
         >
           <ChevronLeft className="w-6 h-6" />
         </button>
-
-        {/* Bookmark Form */}
         <fetcher.Form method="post">
           <input type="hidden" name="bookId" value={_id} />
           <button type="submit" name="_action" value="toggleSave">
@@ -258,37 +276,34 @@ export default function BookDetailPage({ loaderData }: Route.ComponentProps) {
       )}
 
       {/* Similar books by genre */}
-
       <SimilarBooks books={similarBooks} />
 
       {/* Reviews Section */}
-      <div className="mb-8">
+      <div className="mb-16">
         <h2 className="text-md font-medium mb-2">Reviews</h2>
-        {reviews.length > 0 ? (
+        {localReviews.length > 0 ? (
           localReviews.map((review: any) => (
-            <div key={review._id} className="bg-white p-4 mb-2 rounded shadow">
-              {/* User info, date, rating */}
+            <div
+              key={review._id}
+              className="bg-white p-4 mb-2 rounded shadow relative"
+            >
               <div className="flex items-center mb-2">
                 <img
                   src={review.user?.avatarUrl || "/default-avatar.jpeg"}
                   alt={review.user?.name || "User"}
                   className="w-8 h-8 rounded-full mr-2"
                 />
-                <div>
-                  {/* Name */}
+                <div className="flex-1">
                   <p className="font-semibold">
                     {review.user?.name || "Deleted User"}
                   </p>
-                  {/* Rating & Date on the same row */}
                   <div className="flex items-center justify-between text-xs text-gray-500 mt-1">
-                    {/* Star rating */}
                     <div className="flex space-x-1 text-yellow-500">
                       {Array.from({ length: 5 }, (_, i) => (
                         <svg
                           key={i}
                           xmlns="http://www.w3.org/2000/svg"
                           viewBox="0 0 24 24"
-                          // Fill the star if `i < review.rating`
                           fill={i < review.rating ? "currentColor" : "none"}
                           stroke="currentColor"
                           className="w-4 h-4"
@@ -302,7 +317,6 @@ export default function BookDetailPage({ loaderData }: Route.ComponentProps) {
                         </svg>
                       ))}
                     </div>
-                    {/* Date */}
                     <span className="ml-2">
                       {new Date(review.createdAt).toLocaleDateString("en-GB", {
                         year: "numeric",
@@ -312,13 +326,19 @@ export default function BookDetailPage({ loaderData }: Route.ComponentProps) {
                     </span>
                   </div>
                 </div>
+                {/* Absolute positioned edit button for the current user's review */}
+                {review.user?._id === currentUserId && (
+                  <button
+                    onClick={() => setEditing((prev) => !prev)}
+                    className="absolute top-2 right-2 text-gray-500"
+                  >
+                    <SquarePen />
+                  </button>
+                )}
               </div>
-              {/* Review content */}
               <div className="text-sm text-gray-700 whitespace-pre-line">
                 {review.content}
               </div>
-              {/* Helpful/Not helpful */}
-              {/* Helpful/Not helpful */}
               <div className="flex items-center space-x-4 text-xs mt-2">
                 <fetcher.Form method="post">
                   <input type="hidden" name="reviewId" value={review._id} />
@@ -356,45 +376,44 @@ export default function BookDetailPage({ loaderData }: Route.ComponentProps) {
         )}
       </div>
 
-      {/* Write a Review */}
-      <div className="mb-8 bg-white p-4 rounded shadow">
-        <h3 className="text-md font-medium mb-2">Write a Review</h3>
-        <fetcher.Form
-          method="post"
-          onSubmit={(e) => {
-            const form = e.currentTarget;
-            const content = form.content.value.trim();
-            const rating = Number(form.rating.value);
-
-            if (!content || rating < 1) {
-              e.preventDefault();
-              alert("Please write a review and select a star rating first!");
-            }
-          }}
-        >
-          <input type="hidden" name="bookId" value={_id} />
-          <textarea
-            name="content"
-            rows={3}
-            className="w-full border border-gray-300 rounded p-2 mb-2"
-            placeholder="What did you think of this book?"
-          />
-
-          <StarRatingSelect />
-          {/* If server responded with an error, show it here */}
-
-          <button
-            type="submit"
-            name="_action"
-            value="postReview"
-            className="block w-full bg-[var(--color-primary)] text-white
-            font-medium py-3 rounded-md text-center
-            hover:bg-[var(--color-primary-dark)] transition-colors mb-12 mt-6"
+      {/* Write / Edit Review Section */}
+      {(!currentUserReview || editing) && (
+        <div className="mb-8 bg-white p-4 rounded shadow">
+          <h3 className="text-md font-medium mb-2">
+            {currentUserReview ? "Edit your review" : "Write a Review"}
+          </h3>
+          <fetcher.Form
+            method="post"
+            onSubmit={(e) => {
+              const form = e.currentTarget;
+              const content = form.content.value.trim();
+              const rating = Number(form.rating.value);
+              if (!content || rating < 1) {
+                e.preventDefault();
+                alert("Please write a review and select a star rating first!");
+              }
+            }}
           >
-            Submit
-          </button>
-        </fetcher.Form>
-      </div>
+            <input type="hidden" name="bookId" value={_id} />
+            <textarea
+              name="content"
+              rows={3}
+              defaultValue={currentUserReview?.content || ""}
+              className="w-full border border-gray-300 rounded p-2 mb-2"
+              placeholder="What did you think of this book?"
+            />
+            <StarRatingSelect />
+            <button
+              type="submit"
+              name="_action"
+              value="postReview"
+              className="block w-full bg-[var(--color-primary)] text-white font-medium py-3 rounded-md text-center hover:bg-[var(--color-primary-dark)] transition-colors mb-12 mt-6"
+            >
+              Submit
+            </button>
+          </fetcher.Form>
+        </div>
+      )}
     </div>
   );
 }
