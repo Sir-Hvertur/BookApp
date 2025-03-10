@@ -1,3 +1,4 @@
+// app/routes/stats.tsx
 import { useLoaderData, redirect } from "react-router";
 import React from "react";
 import mongoose from "mongoose";
@@ -10,30 +11,20 @@ export async function loader({ request }: { request: Request }) {
     request.headers.get("cookie"),
   );
   const userId = session.get("authUserId");
-  if (!userId) {
-    return redirect("/signin");
-  }
+  if (!userId) return redirect("/signin");
 
-  // Get the user (to retrieve their reading goals)
-  const user = await User.findById(userId).lean();
-  if (!user) {
-    return redirect("/signin");
-  }
+  // Get the user and populate savedBooks
+  const user = await User.findById(userId).populate("savedBooks").lean();
+  if (!user) return redirect("/signin");
 
   // Set up date boundaries for daily, monthly, and yearly aggregates.
   const now = new Date();
-
-  // Daily boundaries
   const startOfDay = new Date(now);
   startOfDay.setHours(0, 0, 0, 0);
   const endOfDay = new Date(startOfDay);
   endOfDay.setDate(endOfDay.getDate() + 1);
-
-  // Monthly boundaries
   const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
   const endOfMonth = new Date(now.getFullYear(), now.getMonth() + 1, 1);
-
-  // Yearly boundaries
   const startOfYear = new Date(now.getFullYear(), 0, 1);
   const endOfYear = new Date(now.getFullYear() + 1, 0, 1);
 
@@ -45,12 +36,7 @@ export async function loader({ request }: { request: Request }) {
         date: { $gte: startOfDay, $lt: endOfDay },
       },
     },
-    {
-      $group: {
-        _id: null,
-        totalPages: { $sum: "$pagesRead" },
-      },
-    },
+    { $group: { _id: null, totalPages: { $sum: "$pagesRead" } } },
   ]);
   const daily = dailyAgg[0]?.totalPages || 0;
 
@@ -62,12 +48,7 @@ export async function loader({ request }: { request: Request }) {
         date: { $gte: startOfMonth, $lt: endOfMonth },
       },
     },
-    {
-      $group: {
-        _id: null,
-        totalPages: { $sum: "$pagesRead" },
-      },
-    },
+    { $group: { _id: null, totalPages: { $sum: "$pagesRead" } } },
   ]);
   const monthly = monthlyAgg[0]?.totalPages || 0;
 
@@ -79,14 +60,39 @@ export async function loader({ request }: { request: Request }) {
         date: { $gte: startOfYear, $lt: endOfYear },
       },
     },
-    {
-      $group: {
-        _id: null,
-        totalPages: { $sum: "$pagesRead" },
-      },
-    },
+    { $group: { _id: null, totalPages: { $sum: "$pagesRead" } } },
   ]);
   const yearly = yearlyAgg[0]?.totalPages || 0;
+
+  // Compute reading progress for each book in user.savedBooks
+  const savedBooks = user.savedBooks || [];
+  const readingProgress = await Promise.all(
+    savedBooks.map(async (book: any) => {
+      // For each book, sum pages read
+      const agg = await ReadingSession.aggregate([
+        {
+          $match: {
+            user: new mongoose.Types.ObjectId(userId),
+            book: new mongoose.Types.ObjectId(book._id),
+          },
+        },
+        { $group: { _id: null, totalPages: { $sum: "$pagesRead" } } },
+      ]);
+      const pagesRead = agg[0]?.totalPages || 0;
+      const progressPct =
+        book.pageCount > 0
+          ? Math.min((pagesRead / book.pageCount) * 100, 100)
+          : 0;
+      return {
+        _id: book._id.toString(),
+        title: book.title,
+        coverImage: book.coverImage?.url || "",
+        pageCount: book.pageCount,
+        pagesRead,
+        progressPct,
+      };
+    }),
+  );
 
   return Response.json({
     daily,
@@ -95,21 +101,36 @@ export async function loader({ request }: { request: Request }) {
     dailyGoal: user.readingGoals?.daily || 0,
     monthlyGoal: user.readingGoals?.monthly || 0,
     yearlyGoal: user.readingGoals?.yearly || 0,
+    readingProgress,
   });
 }
 
 export default function StatsPage() {
-  const { daily, monthly, yearly, dailyGoal, monthlyGoal, yearlyGoal } =
-    useLoaderData<{
-      daily: number;
-      monthly: number;
-      yearly: number;
-      dailyGoal: number;
-      monthlyGoal: number;
-      yearlyGoal: number;
-    }>();
+  const {
+    daily,
+    monthly,
+    yearly,
+    dailyGoal,
+    monthlyGoal,
+    yearlyGoal,
+    readingProgress,
+  } = useLoaderData<{
+    daily: number;
+    monthly: number;
+    yearly: number;
+    dailyGoal: number;
+    monthlyGoal: number;
+    yearlyGoal: number;
+    readingProgress: {
+      _id: string;
+      title: string;
+      coverImage: string;
+      pageCount: number;
+      pagesRead: number;
+      progressPct: number;
+    }[];
+  }>();
 
-  // Calculate percentage progress for each goal, capped at 100%
   const dailyPct = dailyGoal > 0 ? Math.min((daily / dailyGoal) * 100, 100) : 0;
   const monthlyPct =
     monthlyGoal > 0 ? Math.min((monthly / monthlyGoal) * 100, 100) : 0;
@@ -120,7 +141,7 @@ export default function StatsPage() {
     <div className="p-4">
       <h2 className="text-xl font-bold mb-4">Your Reading Stats</h2>
 
-      {/* Daily Stats */}
+      {/* Overall Stats */}
       <div className="mb-6">
         <div className="flex justify-between mb-1">
           <span>
@@ -136,7 +157,6 @@ export default function StatsPage() {
         </div>
       </div>
 
-      {/* Monthly Stats */}
       <div className="mb-6">
         <div className="flex justify-between mb-1">
           <span>
@@ -152,7 +172,6 @@ export default function StatsPage() {
         </div>
       </div>
 
-      {/* Yearly Stats */}
       <div className="mb-6">
         <div className="flex justify-between mb-1">
           <span>
@@ -168,7 +187,35 @@ export default function StatsPage() {
         </div>
       </div>
 
-      {/* Optionally, you can add charts or further reading timeline details here */}
+      {/* Currently Reading Section */}
+      <h3 className="text-lg font-semibold mt-8 mb-2">Currently Reading</h3>
+      {readingProgress.length ? (
+        <div className="space-y-4">
+          {readingProgress.map((book) => (
+            <div key={book._id} className="flex items-center space-x-4">
+              <img
+                src={book.coverImage}
+                alt={book.title}
+                className="w-16 h-24 object-cover rounded shadow"
+              />
+              <div className="flex-1">
+                <p className="font-semibold">{book.title}</p>
+                <div className="w-full bg-gray-200 h-2 rounded overflow-hidden">
+                  <div
+                    className="bg-purple-600 h-2 rounded"
+                    style={{ width: `${book.progressPct}%` }}
+                  />
+                </div>
+                <p className="text-xs text-gray-600 mt-1">
+                  {book.pagesRead} of {book.pageCount} pages
+                </p>
+              </div>
+            </div>
+          ))}
+        </div>
+      ) : (
+        <p>No books are currently being tracked.</p>
+      )}
     </div>
   );
 }
