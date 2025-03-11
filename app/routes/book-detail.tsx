@@ -102,7 +102,7 @@ export async function loader({ request, params }: Route.LoaderArgs) {
     _id: b._id.toString(),
   }));
 
-  // Filter out any duplicate books from "other books by author" that also appear in "similar books"
+  // Filter out duplicates: Fjern bøger fra "other books by author", der også findes i "similar books"
   const similarBookIds = new Set(transformedByGenre.map((b) => b._id));
   const filteredByAuthor = transformedByAuthor.filter(
     (b) => !similarBookIds.has(b._id),
@@ -146,7 +146,10 @@ export default function BookDetailPage({ loaderData }: Route.ComponentProps) {
     currentUserId,
   } = loaderData;
 
+  // "Freeze" de andre bøger i state, så de ikke opdateres ved review-interaktioner
+  const [otherBooksByAuthor] = React.useState(booksBySameAuthor);
   const [similarBooks] = React.useState(booksBySameGenre);
+
   const {
     _id,
     title,
@@ -180,7 +183,7 @@ export default function BookDetailPage({ loaderData }: Route.ComponentProps) {
     setReviewsToShow(2);
   }, [book._id]);
 
-  // Update local reviews when a new review is added or an existing one is updated
+  // Update local reviews when a new review is added or updated
   React.useEffect(() => {
     if (fetcher.data && fetcher.data.review?._id) {
       setLocalReviews((prev) => {
@@ -263,14 +266,14 @@ export default function BookDetailPage({ loaderData }: Route.ComponentProps) {
           <ReadMore text={description || ""} />
         </div>
 
-        {/* Other books by the same author */}
-        {booksBySameAuthor && booksBySameAuthor.length > 0 && (
+        {/* Other books by the same author (using frozen state) */}
+        {otherBooksByAuthor && otherBooksByAuthor.length > 0 && (
           <div className="mb-8">
             <h2 className="text-md font-medium mb-2">
               Other books by {author?.[0] ?? "this author"}
             </h2>
             <div className="flex space-x-4 overflow-x-auto">
-              {booksBySameAuthor.map((b) => (
+              {otherBooksByAuthor.map((b) => (
                 <Link
                   to={`/books/${b._id}`}
                   key={b._id}
