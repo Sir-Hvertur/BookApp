@@ -1,11 +1,10 @@
-// app/routes/home.tsx
 import type { Route } from "./+types/home";
 import { Link } from "react-router";
 import { Form, redirect } from "react-router";
 import { sessionStorage } from "~/services/session.server";
 import Book from "~/models/Book";
 import User from "~/models/User";
-import { Bookmark } from "lucide-react";
+import { Bookmark, Search } from "lucide-react"; // Import the Search icon
 
 export async function loader({ request }: Route.LoaderArgs) {
   const session = await sessionStorage.getSession(
@@ -49,7 +48,6 @@ export async function loader({ request }: Route.LoaderArgs) {
     };
   } else {
     // 3) Random picks by genre
-    // For example, let's pick 3 genres you want to highlight
     const highlightGenres = [
       "Fantasy",
       "Romance",
@@ -62,7 +60,6 @@ export async function loader({ request }: Route.LoaderArgs) {
       "Thriller",
       "Horror",
     ];
-    // For each genre, we'll get 3 random books
     const genres: { [genre: string]: any[] } = {};
 
     for (let g of highlightGenres) {
@@ -70,8 +67,6 @@ export async function loader({ request }: Route.LoaderArgs) {
         { $match: { genres: g } },
         { $sample: { size: 5 } },
       ]);
-
-      // Convert the _id to a string before sending to the client
       genres[g] = books.map((book) => ({
         ...book,
         _id: book._id.toString(),
@@ -91,25 +86,33 @@ export default function Home({ loaderData }: Route.ComponentProps) {
     <div className="flex flex-col min-h-screen">
       {/* Header / Search Bar */}
       <header className="p-4 bg-white shadow flex items-center h-16">
-        <Form method="get" className="flex w-full">
+        <Form method="get" className="w-full relative">
+          {/* Vertical line inside input (left side) */}
           <input
             type="text"
             name="q"
             defaultValue={query || ""}
-            placeholder="Search by title, author, or genre..."
-            className="flex-grow border border-gray-300 rounded-l px-3 py-2 focus:outline-none"
+            placeholder="Search..."
+            className="
+              w-full
+              pl-8 pr-10
+              py-2
+              rounded-full
+              border-2
+              text-[#4F2F2F]
+              placeholder-[#b3b3b3]
+              focus:outline-none
+            "
           />
-          <button
-            type="submit"
-            className="bg-gray-700 text-white px-4 py-2 rounded-r hover:bg-gray-900"
-          >
-            Search
-          </button>
+          {/* Search icon on the right */}
+          <Search className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
         </Form>
       </header>
 
       <main className="p-4 flex-grow mb-12">
-        <h1 className="text-xl font-bold mb-4">Welcome to Book Space</h1>
+        <h1 className="text-xl font-bold mb-8 mt-4 text-center">
+          Welcome to Book Space
+        </h1>
 
         {/* If user searched, show search results */}
         {searchResults ? (
@@ -147,7 +150,6 @@ export default function Home({ loaderData }: Route.ComponentProps) {
                             {book.rating?.toFixed(2) || "N/A"}
                           </span>
                           <span className="text-yellow-500">★</span>
-                          {/* Insert star icons if desired */}
                         </div>
                       </Link>
 
