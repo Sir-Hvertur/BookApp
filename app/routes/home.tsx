@@ -4,7 +4,10 @@ import { Form, redirect } from "react-router";
 import { sessionStorage } from "~/services/session.server";
 import Book from "~/models/Book";
 import User from "~/models/User";
-import { Bookmark, Search } from "lucide-react"; // Import the Search icon
+import { Bookmark, Search } from "lucide-react";
+import SearchBar from "~/components/SearchBar";
+import BookCard from "~/components/BookCard";
+import GenreSection from "~/components/GenreSection";
 
 export async function loader({ request }: Route.LoaderArgs) {
   const session = await sessionStorage.getSession(
@@ -40,6 +43,10 @@ export async function loader({ request }: Route.LoaderArgs) {
       ...book,
       _id: book._id.toString(),
       isSaved: savedBookIds.includes(book._id.toString()),
+      coverImage:
+        book.coverImage && book.coverImage.url
+          ? { url: book.coverImage.url }
+          : undefined,
     }));
 
     return {
@@ -86,27 +93,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
     <div className="flex flex-col min-h-screen">
       {/* Header / Search Bar */}
       <header className="p-4 bg-white shadow flex items-center h-16">
-        <Form method="get" className="w-full relative">
-          {/* Vertical line inside input (left side) */}
-          <input
-            type="text"
-            name="q"
-            defaultValue={query || ""}
-            placeholder="Search..."
-            className="
-              w-full
-              pl-8 pr-10
-              py-2
-              rounded-full
-              border-2
-              text-[#4F2F2F]
-              placeholder-[#b3b3b3]
-              focus:outline-none
-            "
-          />
-          {/* Search icon on the right */}
-          <Search className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-        </Form>
+        <SearchBar query={query} />
       </header>
 
       <main className="p-4 flex-grow mb-12">
@@ -114,63 +101,15 @@ export default function Home({ loaderData }: Route.ComponentProps) {
           Welcome to Book Space
         </h1>
 
-        {/* If user searched, show search results */}
         {searchResults ? (
           <>
             <h2 className="text-lg font-semibold mb-2">
               Search results for: “{query}”
             </h2>
-
             {searchResults.length > 0 ? (
               <ul className="space-y-4">
                 {searchResults.map((book) => (
-                  <li
-                    key={book._id}
-                    className="border rounded p-3 flex items-start space-x-3"
-                  >
-                    {/* Cover image & main info */}
-                    <Link to={`/books/${book._id}`} className="flex-shrink-0">
-                      <img
-                        src={book.coverImage?.url || ""}
-                        alt={book.title}
-                        className="w-16 h-24 object-cover"
-                      />
-                    </Link>
-
-                    {/* Book title, author, rating, reading mode */}
-                    <div className="flex-grow">
-                      <Link to={`/books/${book._id}`} className="block">
-                        <h3 className="font-medium text-lg">{book.title}</h3>
-                        <p className="text-sm text-gray-500">
-                          by {book.author?.join(", ") || "Unknown Author"}
-                        </p>
-                        {/* Rating */}
-                        <div className="mt-1 flex items-center space-x-1 text-sm">
-                          <span className="font-bold">
-                            {book.rating?.toFixed(2) || "N/A"}
-                          </span>
-                          <span className="text-yellow-500">★</span>
-                        </div>
-                      </Link>
-                    </div>
-
-                    {/* Bookmark icon on the right to toggle save */}
-                    <Form method="post" replace>
-                      <input type="hidden" name="bookId" value={book._id} />
-                      <button
-                        type="submit"
-                        name="_action"
-                        value="toggleSave"
-                        className="text-gray-600 hover:text-gray-900"
-                      >
-                        <Bookmark
-                          className="w-5 h-5"
-                          color={book.isSaved ? "#ff9900" : "#666"}
-                          fill={book.isSaved ? "#ff9900" : "none"}
-                        />
-                      </button>
-                    </Form>
-                  </li>
+                  <BookCard key={book._id} book={book} />
                 ))}
               </ul>
             ) : (
@@ -179,46 +118,10 @@ export default function Home({ loaderData }: Route.ComponentProps) {
           </>
         ) : (
           <>
-            {/* Otherwise, show random picks by genre */}
             {genres &&
-              Object.keys(genres).map((genre) => {
-                const books = genres[genre];
-                if (!books || books.length === 0) return null;
-
-                return (
-                  <div key={genre} className="mb-12">
-                    {/* Genre heading + "More >" link */}
-                    <div className="flex items-center mb-2 px-4">
-                      <h2 className="text-lg font-semibold capitalize">
-                        {genre} Picks
-                      </h2>
-                      <Link
-                        to={`/genres/${genre}`}
-                        className=" text-sm ml-auto lg:ml-4"
-                      >
-                        More &gt;
-                      </Link>
-                    </div>
-
-                    {/* Horizontal scroll container */}
-                    <div className="flex overflow-x-auto gap-4 px-4">
-                      {books.map((book: any) => (
-                        <Link
-                          key={book._id}
-                          to={`/books/${book._id}`}
-                          className="w-36 flex-shrink-0 border p-2 rounded text-left"
-                        >
-                          <img
-                            src={book.coverImage?.url}
-                            alt={book.title}
-                            className="w-full h-48 object-cover mb-2"
-                          />
-                        </Link>
-                      ))}
-                    </div>
-                  </div>
-                );
-              })}
+              Object.keys(genres).map((genre) => (
+                <GenreSection key={genre} genre={genre} books={genres[genre]} />
+              ))}
           </>
         )}
       </main>
