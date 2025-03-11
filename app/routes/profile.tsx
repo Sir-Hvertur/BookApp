@@ -43,12 +43,16 @@ export async function loader({ request }: any) {
     throw redirect("/signin");
   }
   const reviewsCount = await Review.countDocuments({ user: authUserId });
+  const savedCount = await User.findById(authUserId)
+    .select("savedBooks")
+    .lean();
 
   return Response.json({
     email: user.email || user.email,
     name: user.name || "",
     image: user.avatarUrl || user.avatarUrl || "/default-avatar.jpeg",
     reviewsCount,
+    savedCount: savedCount?.savedBooks?.length ?? 0,
   });
 }
 
@@ -82,11 +86,12 @@ export async function action({ request }: any) {
 
 // Default Profile component
 export default function Profile() {
-  const { email, name, image, reviewsCount } = useLoaderData() as {
+  const { email, name, image, reviewsCount, savedCount } = useLoaderData() as {
     email: string;
     name: string;
     image: string;
     reviewsCount: number;
+    savedCount: number;
   };
   const navigation = useNavigation();
   const submit = useSubmit();
@@ -226,12 +231,8 @@ export default function Profile() {
               <span className="text-sm text-gray-600">Reviews</span>
             </div>
             <div className="flex flex-col items-center">
-              <span className="text-lg font-bold">0</span>
-              <span className="text-sm text-gray-600">Followers</span>
-            </div>
-            <div className="flex flex-col items-center">
-              <span className="text-lg font-bold">0</span>
-              <span className="text-sm text-gray-600">Following</span>
+              <span className="text-lg font-bold">{savedCount}</span>
+              <span className="text-sm text-gray-600">Saved</span>
             </div>
           </div>
 
