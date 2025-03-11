@@ -1,5 +1,3 @@
-// app/routes/profile.tsx
-
 import {
   Form,
   redirect,
@@ -19,15 +17,13 @@ import {
   LogOut,
   ChevronRight,
   Settings,
-  Edit,
-  Loader2,
   Plus,
   Save,
+  Loader2,
 } from "lucide-react";
 import { useState, type ChangeEvent } from "react";
 import Header from "~/components/Header";
 
-// Loader: fetch user details and reviews count
 export async function loader({ request }: any) {
   const session = await sessionStorage.getSession(
     request.headers.get("cookie"),
@@ -37,7 +33,6 @@ export async function loader({ request }: any) {
     throw redirect("/signin");
   }
 
-  // Fetch the user and reviews count
   const user = await User.findById(authUserId).lean();
   if (!user) {
     throw redirect("/signin");
@@ -48,15 +43,14 @@ export async function loader({ request }: any) {
     .lean();
 
   return Response.json({
-    email: user.email || user.email,
+    email: user.email || "",
     name: user.name || "",
-    image: user.avatarUrl || user.avatarUrl || "/default-avatar.jpeg",
+    image: user.avatarUrl || "/default-avatar.jpeg",
     reviewsCount,
     savedCount: savedCount?.savedBooks?.length ?? 0,
   });
 }
 
-// Action: handle updates (name/image) and logout
 export async function action({ request }: any) {
   const formData = await request.formData();
   const intent = formData.get("intent");
@@ -68,8 +62,6 @@ export async function action({ request }: any) {
   if (intent === "update") {
     const newName = formData.get("name") as string;
     const newImage = formData.get("image") as string;
-
-    // Update user record with the new name and image
     await User.findByIdAndUpdate(userId, {
       name: newName,
       avatarUrl: newImage,
@@ -80,11 +72,9 @@ export async function action({ request }: any) {
       headers: { "Set-Cookie": await sessionStorage.destroySession(session) },
     });
   }
-
   return null;
 }
 
-// Default Profile component
 export default function Profile() {
   const { email, name, image, reviewsCount, savedCount } = useLoaderData() as {
     email: string;
@@ -100,7 +90,6 @@ export default function Profile() {
   const [newImage, setNewImage] = useState(image);
   const [processing, setProcessing] = useState(false);
 
-  // Handle file input changes and compress the image
   async function handleFileChange(e: ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -119,7 +108,6 @@ export default function Profile() {
           ctx.drawImage(img, 0, 0, 128, 128);
           let quality = 1.0;
           let dataUrl = canvas.toDataURL("image/jpeg", quality);
-          // Decrease quality until under 80KB
           while (dataUrl.length > 80 * 1024 && quality > 0.1) {
             quality -= 0.1;
             dataUrl = canvas.toDataURL("image/jpeg", quality);
@@ -131,10 +119,8 @@ export default function Profile() {
     };
   }
 
-  // Toggle edit mode and submit changes if needed
   function handleEditButtonClick() {
     if (editMode) {
-      // Only submit if changes were made
       if (newName !== name || newImage !== image) {
         const formData = new FormData();
         formData.append("intent", "update");
@@ -150,7 +136,6 @@ export default function Profile() {
 
   return (
     <div className="flex flex-col min-h-screen bg-white">
-      {/* Header */}
       <Header
         title="Profile"
         rightContent={
@@ -173,10 +158,8 @@ export default function Profile() {
         }
       />
 
-      {/* Main content */}
       <main className="p-4 flex-grow">
         <div className="max-w-xs w-full mx-auto">
-          {/* Profile info section */}
           <div className="flex flex-col items-center mt-4">
             <div className="relative cursor-pointer">
               <label htmlFor="file-input" className={editMode ? "group" : ""}>
@@ -224,7 +207,6 @@ export default function Profile() {
             )}
           </div>
 
-          {/* Stats */}
           <div className="flex space-x-6 mt-4 justify-center">
             <div className="flex flex-col items-center">
               <span className="text-lg font-bold">{reviewsCount}</span>
@@ -236,7 +218,6 @@ export default function Profile() {
             </div>
           </div>
 
-          {/* Navigation Menu */}
           <div className="mt-6">
             <ul className="space-y-2">
               <li>
@@ -286,23 +267,24 @@ export default function Profile() {
               </li>
             </ul>
           </div>
-
-          <div className="mt-48">
-            {!editMode && (
-              <Form method="post">
-                <input type="hidden" name="intent" value="logout" />
-                <button
-                  type="submit"
-                  className="w-full flex items-center justify-center space-x-2 bg-[var(--color-primary)] text-white py-3 rounded-md hover:bg-[var(--color-primary-dark)] transition-colors"
-                >
-                  <LogOut className="w-5 h-5" />
-                  <span>Log Out</span>
-                </button>
-              </Form>
-            )}
-          </div>
         </div>
       </main>
+
+      {/* Footer with bottom logout button */}
+      <footer className="p-4 mb-24">
+        {!editMode && (
+          <Form method="post">
+            <input type="hidden" name="intent" value="logout" />
+            <button
+              type="submit"
+              className="w-full flex items-center justify-center space-x-2 bg-[var(--color-primary)] text-white py-3 rounded-md hover:bg-[var(--color-primary-dark)] transition-colors"
+            >
+              <LogOut className="w-5 h-5" />
+              <span>Log Out</span>
+            </button>
+          </Form>
+        )}
+      </footer>
     </div>
   );
 }

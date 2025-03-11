@@ -1,5 +1,4 @@
-// app/routes/stats.tsx
-import { useLoaderData, redirect, useNavigate } from "react-router";
+import { useLoaderData, redirect, useNavigate, Link } from "react-router";
 import React from "react";
 import mongoose from "mongoose";
 import { sessionStorage } from "~/services/session.server";
@@ -69,7 +68,6 @@ export async function loader({ request }: { request: Request }) {
   const savedBooks = user.savedBooks || [];
   const readingProgress = await Promise.all(
     savedBooks.map(async (book: any) => {
-      // For each book, sum pages read
       const agg = await ReadingSession.aggregate([
         {
           $match: {
@@ -141,11 +139,11 @@ export default function StatsPage() {
   const navigate = useNavigate();
 
   return (
-    <div className="bg-white min-h-screen">
+    <div className="bg-white min-h-screen flex flex-col">
       <Header title="Your Reading Stats" onBack={() => navigate(-1)} />
 
-      {/* Overall Stats */}
-      <main className="p-4">
+      {/* Main content */}
+      <main className="p-4 flex-grow">
         <div className="mb-6">
           <div className="flex justify-between mb-1">
             <span>
@@ -196,31 +194,43 @@ export default function StatsPage() {
         {readingProgress.length ? (
           <div className="space-y-4">
             {readingProgress.map((book) => (
-              <div key={book._id} className="flex items-center space-x-4">
-                <img
-                  src={book.coverImage}
-                  alt={book.title}
-                  className="w-16 h-24 object-cover rounded shadow"
-                />
-                <div className="flex-1">
-                  <p className="font-semibold">{book.title}</p>
-                  <div className="w-full bg-gray-200 h-2 rounded overflow-hidden">
-                    <div
-                      className="bg-purple-600 h-2 rounded"
-                      style={{ width: `${book.progressPct}%` }}
-                    />
+              <Link key={book._id} to={`/books/${book._id}`} className="block">
+                <div className="flex items-center space-x-4">
+                  <img
+                    src={book.coverImage}
+                    alt={book.title}
+                    className="w-16 h-24 object-cover rounded shadow"
+                  />
+                  <div className="flex-1">
+                    <p className="font-semibold">{book.title}</p>
+                    <div className="w-full bg-gray-200 h-2 rounded overflow-hidden">
+                      <div
+                        className="bg-purple-600 h-2 rounded"
+                        style={{ width: `${book.progressPct}%` }}
+                      />
+                    </div>
+                    <p className="text-xs text-gray-600 mt-1">
+                      {book.pagesRead} of {book.pageCount} pages
+                    </p>
                   </div>
-                  <p className="text-xs text-gray-600 mt-1">
-                    {book.pagesRead} of {book.pageCount} pages
-                  </p>
                 </div>
-              </div>
+              </Link>
             ))}
           </div>
         ) : (
           <p>No books are currently being tracked.</p>
         )}
       </main>
+
+      {/* Footer with bottom button */}
+      <footer className="p-4 mb-24">
+        <button
+          onClick={() => navigate("/readinggoals")}
+          className="w-full flex items-center justify-center space-x-2 bg-[var(--color-primary)] text-white py-3 rounded-md hover:bg-[var(--color-primary-dark)] transition-colors"
+        >
+          <span>Adjust Reading Goals</span>
+        </button>
+      </footer>
     </div>
   );
 }
