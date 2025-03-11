@@ -1,5 +1,5 @@
 import { Form as FetcherForm } from "react-router";
-import StarRatingSelect from "~/components/StarRatingSelect";
+import StarRatingSelect from "~/components/starRatingSelect";
 
 interface ReviewFormProps {
   bookId: string;

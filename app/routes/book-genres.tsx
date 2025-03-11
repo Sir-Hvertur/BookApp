@@ -5,8 +5,9 @@ import { redirect } from "react-router";
 import { sessionStorage } from "~/services/session.server";
 import Book from "~/models/Book";
 import mongoose from "mongoose";
-import { StarRating } from "~/components/StarRating";
+
 import { ChevronLeft } from "lucide-react";
+import { StarRating } from "~/components/StarRating";
 
 export async function loader({ request, params }: Route.LoaderArgs) {
   // 1) Check if user is logged in
