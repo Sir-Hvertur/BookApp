@@ -139,12 +139,12 @@ export default function StatsPage() {
   const navigate = useNavigate();
 
   return (
-    <div className="bg-white min-h-screen flex flex-col">
+    <div className="bg-neutral-50 min-h-screen flex flex-col">
       <Header title="Your Reading Stats" onBack={() => navigate(-1)} />
 
       {/* Main content */}
       <main className="p-4 flex-grow">
-        <div className="mb-6">
+        <div className="mb-6 bg-white">
           <div className="flex justify-between mb-1">
             <span>
               {daily} of {dailyGoal} pages
@@ -159,7 +159,7 @@ export default function StatsPage() {
           </div>
         </div>
 
-        <div className="mb-6">
+        <div className="mb-6 bg-white">
           <div className="flex justify-between mb-1">
             <span>
               {monthly} of {monthlyGoal} pages
@@ -174,7 +174,7 @@ export default function StatsPage() {
           </div>
         </div>
 
-        <div className="mb-6">
+        <div className="mb-6 bg-white">
           <div className="flex justify-between mb-1">
             <span>
               {yearly} of {yearlyGoal} pages
@@ -195,7 +195,7 @@ export default function StatsPage() {
           <div className="space-y-4">
             {readingProgress.map((book) => (
               <Link key={book._id} to={`/books/${book._id}`} className="block">
-                <div className="flex items-center space-x-4">
+                <div className="flex items-center space-x-4 bg-white">
                   <img
                     src={book.coverImage}
                     alt={book.title}

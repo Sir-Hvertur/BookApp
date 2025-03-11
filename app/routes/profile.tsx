@@ -135,7 +135,7 @@ export default function Profile() {
   }
 
   return (
-    <div className="flex flex-col min-h-screen bg-white">
+    <div className="flex flex-col min-h-screen bg-neutral-50">
       <Header
         title="Profile"
         rightContent={

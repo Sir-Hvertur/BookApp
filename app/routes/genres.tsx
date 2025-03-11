@@ -31,7 +31,7 @@ export default function GenrePage() {
   const navigate = useNavigate();
 
   return (
-    <div className="flex flex-col min-h-screen bg-white">
+    <div className="flex flex-col min-h-screen bg-neutral-50">
       {/* Header with Back Button & Title */}
       <Header title="Choose a genre" onBack={() => navigate(-1)} />
 
