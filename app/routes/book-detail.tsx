@@ -168,8 +168,12 @@ export default function BookDetailPage({ loaderData }: Route.ComponentProps) {
     setLocalReviews(reviews);
     const userReview = reviews.find((r) => r.user?._id === currentUserId);
     setEditing(!userReview);
-    setReviewsToShow(2);
   }, [book._id, reviews, currentUserId]);
+
+  // Only reset reviewsToShow when the book id changes
+  React.useEffect(() => {
+    setReviewsToShow(2);
+  }, [book._id]);
 
   // Update local reviews when a new review is added or an existing one is updated
   React.useEffect(() => {
