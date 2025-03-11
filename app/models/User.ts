@@ -1,4 +1,4 @@
-import mongoose, { Schema, Types, model, type InferSchemaType } from "mongoose";
+import mongoose, { Schema, model, type InferSchemaType } from "mongoose";
 import bcrypt from "bcryptjs";
 
 const userSchema = new Schema(

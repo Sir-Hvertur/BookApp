@@ -1,5 +1,4 @@
 // StarRating.tsx
-import React from "react";
 
 interface StarRatingProps {
   rating: number; // expected range: 0 to 5

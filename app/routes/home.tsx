@@ -1,10 +1,8 @@
 import type { Route } from "./+types/home";
-import { Link } from "react-router";
-import { Form, redirect } from "react-router";
+import { redirect } from "react-router";
 import { sessionStorage } from "~/services/session.server";
 import Book from "~/models/Book";
 import User from "~/models/User";
-import { Bookmark, Search } from "lucide-react";
 import SearchBar from "~/components/SearchBar";
 import BookCard from "~/components/BookCard";
 import GenreSection from "~/components/GenreSection";

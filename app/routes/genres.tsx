@@ -1,6 +1,5 @@
 import React from "react";
 import { Link, useNavigate } from "react-router";
-import { ChevronLeft } from "lucide-react";
 import Header from "~/components/Header";
 
 // A simple image wrapper that shows a skeleton placeholder until the image loads.

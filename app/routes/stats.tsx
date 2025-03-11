@@ -1,5 +1,4 @@
 import { useLoaderData, redirect, useNavigate, Link } from "react-router";
-import React from "react";
 import mongoose from "mongoose";
 import { sessionStorage } from "~/services/session.server";
 import User from "~/models/User";

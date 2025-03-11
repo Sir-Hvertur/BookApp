@@ -1,4 +1,4 @@
-import { Form, Link, redirect, useFetcher, useNavigate } from "react-router";
+import { Link, redirect, useFetcher, useNavigate } from "react-router";
 import Book from "~/models/Book";
 import { sessionStorage } from "~/services/session.server";
 import type { Route } from "./+types/book-detail";
@@ -15,7 +15,6 @@ import {
 } from "lucide-react";
 import React from "react";
 import SimilarBooks from "~/components/SimilarBooks";
-import StarRatingSelect from "~/components/starRatingSelect";
 import ReadMore from "~/components/ReadMore";
 import Header from "~/components/Header";
 import BookInfo from "~/components/BookInfo";

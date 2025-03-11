@@ -4,7 +4,6 @@ import { useLoaderData, Link } from "react-router";
 import { redirect } from "react-router";
 import { sessionStorage } from "~/services/session.server";
 import Book from "~/models/Book";
-import mongoose from "mongoose";
 
 import { ChevronLeft } from "lucide-react";
 import { StarRating } from "~/components/StarRating";
