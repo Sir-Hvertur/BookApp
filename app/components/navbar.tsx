@@ -1,4 +1,3 @@
-import React from "react";
 import { Link, useLocation } from "react-router";
 // Import icons from lucide-react
 import { Home, BookOpen, BarChart2, User } from "lucide-react";

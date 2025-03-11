@@ -1,7 +1,4 @@
 import type { Route } from "./+types/index";
-import mongoose from "mongoose";
-import Book from "~/models/Book";
-import User from "~/models/User";
 import { data, Link, redirect } from "react-router";
 import { sessionStorage } from "~/services/session.server";
 
