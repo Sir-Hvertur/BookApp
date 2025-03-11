@@ -1,5 +1,4 @@
 // app/routes/book-genres.tsx (or "genres/$id.tsx")
-
 import type { Route } from "./+types/book-genres";
 import { useLoaderData, Link } from "react-router";
 import { redirect } from "react-router";
@@ -58,47 +57,55 @@ export default function BookGenres() {
       </header>
 
       {/* Book List */}
-      <main className="p-4 flex-grow">
+      <main className="p-4 flex-grow mb-16">
         <div className="space-y-4">
-          {books.map((book) => (
-            <div
-              key={book._id}
-              className="flex items-start bg-white rounded shadow p-4"
-            >
-              {/* Cover Image */}
-              <Link to={`/books/${book._id}`}>
-                <img
-                  src={book.coverImage?.url}
-                  alt={book.title}
-                  className="w-16 h-24 object-cover mr-4"
-                />
-              </Link>
+          {books.map((book) => {
+            // If the title is more than 40 characters, make the text smaller.
+            const isLongTitle = book.title && book.title.length > 35;
+            const titleClass = isLongTitle
+              ? "text-[0.6rem] font-semibold"
+              : "text-lg font-semibold";
+            const authorClass = isLongTitle
+              ? "text-[0.6rem] text-gray-600"
+              : "text-sm text-gray-600";
 
-              {/* Book Info */}
-              <div className="flex flex-col">
-                <Link
-                  to={`/books/${book._id}`}
-                  className="text-lg font-semibold"
-                >
-                  {book.title}
+            return (
+              <div
+                key={book._id}
+                className="flex items-start bg-white rounded shadow p-4"
+              >
+                {/* Cover Image */}
+                <Link to={`/books/${book._id}`}>
+                  <img
+                    src={book.coverImage?.url}
+                    alt={book.title}
+                    className="w-16 h-24 object-cover mr-4"
+                  />
                 </Link>
-                <p className="text-sm text-gray-600">
-                  by{" "}
-                  {Array.isArray(book.author)
-                    ? book.author.join(", ")
-                    : book.author}
-                </p>
 
-                {/* Star Rating */}
-                <div className="flex items-center mt-2">
-                  <StarRating rating={book.rating} />
-                  <span className="ml-2 text-sm text-gray-600">
-                    {book.rating?.toFixed(2)}
-                  </span>
+                {/* Book Info */}
+                <div className="flex flex-col">
+                  <Link to={`/books/${book._id}`} className={titleClass}>
+                    {book.title}
+                  </Link>
+                  <p className={authorClass}>
+                    by{" "}
+                    {Array.isArray(book.author)
+                      ? book.author.join(", ")
+                      : book.author}
+                  </p>
+
+                  {/* Star Rating */}
+                  <div className="flex items-center mt-2">
+                    <StarRating rating={book.rating} />
+                    <span className="ml-2 text-sm text-gray-600">
+                      {book.rating?.toFixed(2)}
+                    </span>
+                  </div>
                 </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </main>
     </div>
