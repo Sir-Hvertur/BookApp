@@ -78,6 +78,7 @@ async function insertData() {
         name,
         email: `${name.toLowerCase()}@gmail.com`,
         password: "123",
+        avatarUrl: `/${name}.webp`, // Set image path based on name
       }),
     ),
   );
