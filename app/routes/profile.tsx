@@ -244,15 +244,7 @@ export default function Profile() {
                   <ChevronRight className="w-5 h-5 text-gray-400" />
                 </NavLink>
               </li>
-              <li>
-                <button className="w-full flex items-center justify-between px-4 py-3 bg-white rounded-md shadow-sm">
-                  <div className="flex items-center space-x-3">
-                    <BookOpen className="w-5 h-5 text-gray-700" />
-                    <span className="text-gray-800">My books</span>
-                  </div>
-                  <ChevronRight className="w-5 h-5 text-gray-400" />
-                </button>
-              </li>
+
               <li>
                 <NavLink
                   to="/myreviews"

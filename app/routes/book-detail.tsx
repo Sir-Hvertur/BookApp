@@ -240,16 +240,6 @@ export default function BookDetailPage({ loaderData }: Route.ComponentProps) {
           </p>
         </div>
 
-        {/* Action buttons */}
-        <div className="flex justify-center space-x-4 mb-4">
-          <button className="border border-gray-300 px-4 py-2 rounded hover:bg-gray-200">
-            Reading mode
-          </button>
-          <button className="border border-gray-300 px-4 py-2 rounded hover:bg-gray-200">
-            Join the chat
-          </button>
-        </div>
-
         {/* Info Row */}
         <div className="flex items-center justify-center space-x-6 mb-4 text-sm">
           <div className="flex items-center space-x-1">

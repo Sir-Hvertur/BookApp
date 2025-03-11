@@ -152,13 +152,6 @@ export default function Home({ loaderData }: Route.ComponentProps) {
                           <span className="text-yellow-500">★</span>
                         </div>
                       </Link>
-
-                      {/* Reading mode button */}
-                      <div className="mt-2">
-                        <button className="border border-gray-300 px-3 py-1 text-sm rounded hover:bg-gray-100">
-                          Reading mode
-                        </button>
-                      </div>
                     </div>
 
                     {/* Bookmark icon on the right to toggle save */}
