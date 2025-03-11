@@ -68,7 +68,7 @@ export async function loader({ request }: Route.LoaderArgs) {
     for (let g of highlightGenres) {
       const books = await Book.aggregate([
         { $match: { genres: g } },
-        { $sample: { size: 3 } },
+        { $sample: { size: 5 } },
       ]);
 
       // Convert the _id to a string before sending to the client
@@ -90,7 +90,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
   return (
     <div className="flex flex-col min-h-screen">
       {/* Header / Search Bar */}
-      <header className="p-4 bg-white shadow flex items-center">
+      <header className="p-4 bg-white shadow flex items-center h-16">
         <Form method="get" className="flex w-full">
           <input
             type="text"

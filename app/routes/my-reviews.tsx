@@ -6,6 +6,7 @@ import type { ReviewType } from "~/models/Review";
 import type { Route } from "./+types/my-reviews";
 import type { BookType } from "~/models/Book";
 import { ChevronLeft, MoreVertical } from "lucide-react";
+import Header from "~/components/Header";
 
 // Define a new type that omits the original book field and replaces it with the full BookType.
 export type PopulatedReviewType = Omit<ReviewType, "book"> & {
@@ -50,14 +51,14 @@ export default function MyReviewsPage({ loaderData }: Route.ComponentProps) {
   return (
     <div className="bg-neutral-50 min-h-screen">
       {/* Header with back navigation */}
-      <header className="flex items-center justify-between p-4 border-b bg-white">
-        <Link to="/profile" className="text-gray-700 hover:text-gray-900">
-          <ChevronLeft className="w-6 h-6" />
-        </Link>
-        <h1 className="text-xl font-bold">My Reviews</h1>
-        {/* Placeholder to maintain layout symmetry */}
-        <div className="w-6 h-6" />
-      </header>
+      <Header
+        title="My Reviews"
+        leftContent={
+          <Link to="/profile" className="text-gray-700 hover:text-gray-900">
+            <ChevronLeft className="w-6 h-6" />
+          </Link>
+        }
+      />
 
       <main className="p-4">
         <div className="space-y-4">

@@ -1,6 +1,7 @@
 import React from "react";
 import { Link, useNavigate } from "react-router";
 import { ChevronLeft } from "lucide-react";
+import Header from "~/components/Header";
 
 // A simple image wrapper that shows a skeleton placeholder until the image loads.
 function ImageWithPlaceholder({ src, alt, className = "" }: any) {
@@ -32,15 +33,7 @@ export default function GenrePage() {
   return (
     <div className="flex flex-col min-h-screen bg-white">
       {/* Header with Back Button & Title */}
-      <header className="p-4 bg-white shadow flex items-center">
-        <button
-          onClick={() => navigate(-1)}
-          className="mr-3 text-gray-600 hover:text-gray-900"
-        >
-          <ChevronLeft className="w-5 h-5" />
-        </button>
-        <h1 className="text-lg font-semibold">Choose a genre</h1>
-      </header>
+      <Header title="Choose a genre" onBack={() => navigate(-1)} />
 
       {/* Main content: grid of genres */}
       <main className="p-4 grid grid-cols-2 gap-4">

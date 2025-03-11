@@ -1,10 +1,11 @@
 // app/routes/stats.tsx
-import { useLoaderData, redirect } from "react-router";
+import { useLoaderData, redirect, useNavigate } from "react-router";
 import React from "react";
 import mongoose from "mongoose";
 import { sessionStorage } from "~/services/session.server";
 import User from "~/models/User";
 import ReadingSession from "~/models/ReadingSession";
+import Header from "~/components/Header";
 
 export async function loader({ request }: { request: Request }) {
   const session = await sessionStorage.getSession(
@@ -137,85 +138,89 @@ export default function StatsPage() {
   const yearlyPct =
     yearlyGoal > 0 ? Math.min((yearly / yearlyGoal) * 100, 100) : 0;
 
+  const navigate = useNavigate();
+
   return (
-    <div className="p-4">
-      <h2 className="text-xl font-bold mb-4">Your Reading Stats</h2>
+    <div className="bg-white min-h-screen">
+      <Header title="Your Reading Stats" onBack={() => navigate(-1)} />
 
       {/* Overall Stats */}
-      <div className="mb-6">
-        <div className="flex justify-between mb-1">
-          <span>
-            {daily} of {dailyGoal} pages
-          </span>
-          <span>{Math.floor(dailyPct)}%</span>
+      <main className="p-4">
+        <div className="mb-6">
+          <div className="flex justify-between mb-1">
+            <span>
+              {daily} of {dailyGoal} pages
+            </span>
+            <span>{Math.floor(dailyPct)}%</span>
+          </div>
+          <div className="w-full bg-gray-200 h-3 rounded overflow-hidden">
+            <div
+              className="bg-blue-600 h-3 rounded"
+              style={{ width: `${dailyPct}%` }}
+            />
+          </div>
         </div>
-        <div className="w-full bg-gray-200 h-3 rounded overflow-hidden">
-          <div
-            className="bg-blue-600 h-3 rounded"
-            style={{ width: `${dailyPct}%` }}
-          />
-        </div>
-      </div>
 
-      <div className="mb-6">
-        <div className="flex justify-between mb-1">
-          <span>
-            {monthly} of {monthlyGoal} pages
-          </span>
-          <span>{Math.floor(monthlyPct)}%</span>
+        <div className="mb-6">
+          <div className="flex justify-between mb-1">
+            <span>
+              {monthly} of {monthlyGoal} pages
+            </span>
+            <span>{Math.floor(monthlyPct)}%</span>
+          </div>
+          <div className="w-full bg-gray-200 h-3 rounded overflow-hidden">
+            <div
+              className="bg-green-600 h-3 rounded"
+              style={{ width: `${monthlyPct}%` }}
+            />
+          </div>
         </div>
-        <div className="w-full bg-gray-200 h-3 rounded overflow-hidden">
-          <div
-            className="bg-green-600 h-3 rounded"
-            style={{ width: `${monthlyPct}%` }}
-          />
-        </div>
-      </div>
 
-      <div className="mb-6">
-        <div className="flex justify-between mb-1">
-          <span>
-            {yearly} of {yearlyGoal} pages
-          </span>
-          <span>{Math.floor(yearlyPct)}%</span>
+        <div className="mb-6">
+          <div className="flex justify-between mb-1">
+            <span>
+              {yearly} of {yearlyGoal} pages
+            </span>
+            <span>{Math.floor(yearlyPct)}%</span>
+          </div>
+          <div className="w-full bg-gray-200 h-3 rounded overflow-hidden">
+            <div
+              className="bg-red-600 h-3 rounded"
+              style={{ width: `${yearlyPct}%` }}
+            />
+          </div>
         </div>
-        <div className="w-full bg-gray-200 h-3 rounded overflow-hidden">
-          <div
-            className="bg-red-600 h-3 rounded"
-            style={{ width: `${yearlyPct}%` }}
-          />
-        </div>
-      </div>
 
-      {/* Currently Reading Section */}
-      <h3 className="text-lg font-semibold mt-8 mb-2">Currently Reading</h3>
-      {readingProgress.length ? (
-        <div className="space-y-4">
-          {readingProgress.map((book) => (
-            <div key={book._id} className="flex items-center space-x-4">
-              <img
-                src={book.coverImage}
-                alt={book.title}
-                className="w-16 h-24 object-cover rounded shadow"
-              />
-              <div className="flex-1">
-                <p className="font-semibold">{book.title}</p>
-                <div className="w-full bg-gray-200 h-2 rounded overflow-hidden">
-                  <div
-                    className="bg-purple-600 h-2 rounded"
-                    style={{ width: `${book.progressPct}%` }}
-                  />
+        {/* Currently Reading Section */}
+        <h3 className="text-lg font-semibold mt-8 mb-2">Currently Reading</h3>
+        {readingProgress.length ? (
+          <div className="space-y-4">
+            {readingProgress.map((book) => (
+              <div key={book._id} className="flex items-center space-x-4">
+                <img
+                  src={book.coverImage}
+                  alt={book.title}
+                  className="w-16 h-24 object-cover rounded shadow"
+                />
+                <div className="flex-1">
+                  <p className="font-semibold">{book.title}</p>
+                  <div className="w-full bg-gray-200 h-2 rounded overflow-hidden">
+                    <div
+                      className="bg-purple-600 h-2 rounded"
+                      style={{ width: `${book.progressPct}%` }}
+                    />
+                  </div>
+                  <p className="text-xs text-gray-600 mt-1">
+                    {book.pagesRead} of {book.pageCount} pages
+                  </p>
                 </div>
-                <p className="text-xs text-gray-600 mt-1">
-                  {book.pagesRead} of {book.pageCount} pages
-                </p>
               </div>
-            </div>
-          ))}
-        </div>
-      ) : (
-        <p>No books are currently being tracked.</p>
-      )}
+            ))}
+          </div>
+        ) : (
+          <p>No books are currently being tracked.</p>
+        )}
+      </main>
     </div>
   );
 }

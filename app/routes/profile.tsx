@@ -25,6 +25,7 @@ import {
   Save,
 } from "lucide-react";
 import { useState, type ChangeEvent } from "react";
+import Header from "~/components/Header";
 
 // Loader: fetch user details and reviews count
 export async function loader({ request }: any) {
@@ -145,25 +146,27 @@ export default function Profile() {
   return (
     <div className="flex flex-col min-h-screen bg-white">
       {/* Header */}
-      <header className="flex items-center justify-between p-4 border-b bg-white w-full">
-        <h1 className="text-xl font-bold">Profile</h1>
-        <button
-          className="flex items-center text-gray-700 hover:text-gray-900"
-          onClick={handleEditButtonClick}
-        >
-          {editMode ? (
-            <>
-              <span className="mr-2">Save</span>
-              <Save className="w-6 h-6" />
-            </>
-          ) : (
-            <>
-              <span className="mr-2">Edit</span>
-              <Settings className="w-6 h-6" />
-            </>
-          )}
-        </button>
-      </header>
+      <Header
+        title="Profile"
+        rightContent={
+          <button
+            className="flex items-center text-gray-700 hover:text-gray-900"
+            onClick={handleEditButtonClick}
+          >
+            {editMode ? (
+              <>
+                <span className="mr-2">Save</span>
+                <Save className="w-6 h-6" />
+              </>
+            ) : (
+              <>
+                <span className="mr-2">Edit</span>
+                <Settings className="w-6 h-6" />
+              </>
+            )}
+          </button>
+        }
+      />
 
       {/* Main content */}
       <main className="p-4 flex-grow">

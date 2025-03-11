@@ -17,6 +17,7 @@ import React from "react";
 import SimilarBooks from "~/components/SimilarBooks";
 import StarRatingSelect from "~/components/starRatingSelect";
 import ReadMore from "~/components/ReadMore";
+import Header from "~/components/Header";
 
 export async function loader({ request, params }: Route.LoaderArgs) {
   const session = await sessionStorage.getSession(
@@ -195,238 +196,242 @@ export default function BookDetailPage({ loaderData }: Route.ComponentProps) {
   );
 
   return (
-    <div className="p-4 flex flex-col min-h-screen bg-neutral-50">
+    <div className="flex flex-col min-h-screen bg-neutral-50">
       {/* Top bar with back arrow and bookmark */}
-      <div className="flex items-center justify-between mb-4">
-        <button
-          onClick={() => navigate(-1)}
-          className="text-gray-700 hover:text-gray-900"
-        >
-          <ChevronLeft className="w-6 h-6" />
-        </button>
-        <fetcher.Form method="post">
-          <input type="hidden" name="bookId" value={_id} />
-          <button type="submit" name="_action" value="toggleSave">
-            <Bookmark
-              className="w-6 h-6"
-              color={isSaved ? "#ff9900" : "#666"}
-              fill={isSaved ? "#ff9900" : "none"}
-            />
-          </button>
-        </fetcher.Form>
-      </div>
-
-      {/* Cover & Title */}
-      <div className="flex flex-col items-center mb-4">
-        <img
-          src={coverImage?.url || ""}
-          alt={title}
-          className="w-40 h-60 object-cover mb-4 shadow"
-        />
-        <h1 className="text-xl font-semibold">{title}</h1>
-        <p className="text-sm text-gray-600">
-          by {author?.join(", ") || "Unknown Author"}
-        </p>
-      </div>
-
-      {/* Action buttons */}
-      <div className="flex justify-center space-x-4 mb-4">
-        <button className="border border-gray-300 px-4 py-2 rounded hover:bg-gray-200">
-          Reading mode
-        </button>
-        <button className="border border-gray-300 px-4 py-2 rounded hover:bg-gray-200">
-          Join the chat
-        </button>
-      </div>
-
-      {/* Info Row */}
-      <div className="flex items-center justify-center space-x-6 mb-4 text-sm">
-        <div className="flex items-center space-x-1">
-          <span className="font-bold">{rating?.toFixed(2) || "N/A"}</span>
-          <span className="text-yellow-500">★</span>
-        </div>
-        <div className="text-gray-700">{genres?.[0] || "No Genre"}</div>
-        <div className="text-gray-700">{pageCount || 0} pages</div>
-      </div>
-
-      {/* Description */}
-      <div className="bg-white p-4 rounded shadow flex-grow mb-8">
-        <h2 className="text-lg font-medium mb-2">Description</h2>
-        <ReadMore text={description || ""} />
-      </div>
-
-      {/* Other books by the same author */}
-      {booksBySameAuthor && booksBySameAuthor.length > 0 && (
-        <div className="mb-8">
-          <h2 className="text-md font-medium mb-2">
-            Other books by {author?.[0] ?? "this author"}
-          </h2>
-          <div className="flex space-x-4 overflow-x-auto">
-            {booksBySameAuthor.map((b) => (
-              <Link
-                to={`/books/${b._id}`}
-                key={b._id}
-                className="min-w-[120px] flex flex-col items-center"
-              >
-                <img
-                  src={b.coverImage?.url ?? ""}
-                  alt={b.title}
-                  className="w-24 h-36 object-cover mb-1 shadow"
-                />
-              </Link>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {/* Similar books by genre */}
-      <SimilarBooks books={similarBooks} />
-
-      {/* Reviews Section */}
-      <div className="mb-16">
-        <h2 className="text-md font-medium mb-2">Reviews</h2>
-        {localReviews.length > 0 ? (
-          localReviews.slice(0, reviewsToShow).map((review: any) => (
-            <div
-              key={review._id}
-              className="bg-white p-4 mb-2 rounded shadow relative"
-            >
-              <div className="flex items-center mb-2">
-                <img
-                  src={review.user?.avatarUrl || "/default-avatar.jpeg"}
-                  alt={review.user?.name || "User"}
-                  className="w-8 h-8 rounded-full mr-2"
-                />
-                <div className="flex-1">
-                  <p className="font-semibold">
-                    {review.user?.name || "Deleted User"}
-                  </p>
-                  <div className="flex items-center justify-between text-xs text-gray-500 mt-1">
-                    <div className="flex space-x-1 text-yellow-500">
-                      {Array.from({ length: 5 }, (_, i) => (
-                        <svg
-                          key={i}
-                          xmlns="http://www.w3.org/2000/svg"
-                          viewBox="0 0 24 24"
-                          fill={i < review.rating ? "currentColor" : "none"}
-                          stroke="currentColor"
-                          className="w-4 h-4"
-                        >
-                          <path
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            strokeWidth={2}
-                            d="M12 17.27l5.18 3.05-1.64-6.07L20 9.24l-6.09-.52L12 3 10.09 8.72 4 9.24l4.46 4.99-1.64 6.07L12 17.27z"
-                          />
-                        </svg>
-                      ))}
-                    </div>
-                    <span className="ml-2">
-                      {new Date(review.createdAt).toLocaleDateString("en-GB", {
-                        year: "numeric",
-                        month: "long",
-                        day: "numeric",
-                      })}
-                    </span>
-                  </div>
-                </div>
-                {review.user?._id === currentUserId && (
-                  <button
-                    onClick={() => setEditing((prev) => !prev)}
-                    className="absolute top-2 right-2 text-gray-500"
-                  >
-                    <SquarePen />
-                  </button>
-                )}
-              </div>
-              <ReadMore text={review.content || ""} />
-              <div className="flex items-center space-x-4 text-xs mt-2">
-                <fetcher.Form method="post">
-                  <input type="hidden" name="reviewId" value={review._id} />
-                  <button
-                    type="submit"
-                    name="_action"
-                    value="helpful"
-                    className="flex items-center space-x-1 whitespace-nowrap"
-                  >
-                    <ThumbsUp className="w-4 h-4" />
-                    <span className="inline-block min-w-[2rem] text-center">
-                      {review.helpfulVotes.length || 0}
-                    </span>
-                  </button>
-                </fetcher.Form>
-                <fetcher.Form method="post">
-                  <input type="hidden" name="reviewId" value={review._id} />
-                  <button
-                    type="submit"
-                    name="_action"
-                    value="notHelpful"
-                    className="flex items-center space-x-1 whitespace-nowrap"
-                  >
-                    <ThumbsDown className="w-4 h-4" />
-                    <span className="inline-block min-w-[2rem] text-center">
-                      {review.notHelpfulVotes.length || 0}
-                    </span>
-                  </button>
-                </fetcher.Form>
-              </div>
-            </div>
-          ))
-        ) : (
-          <p className="text-sm text-gray-600">No reviews yet.</p>
-        )}
-
-        <div className="flex justify-center">
-          {localReviews.length > reviewsToShow && (
-            <button
-              onClick={() => setReviewsToShow(reviewsToShow + 5)}
-              className="mt-4 text-blue-500"
-            >
-              More reviews
-              <ChevronDown className="w-4 h-4 inline-block ml-1" />
-            </button>
-          )}
-        </div>
-      </div>
-
-      {/* Write / Edit Review Section */}
-      {(!currentUserReview || editing) && (
-        <div className="mb-8 bg-white p-4 rounded shadow">
-          <h3 className="text-md font-medium mb-2">
-            {currentUserReview ? "Edit your review" : "Write a Review"}
-          </h3>
-          <fetcher.Form
-            method="post"
-            onSubmit={(e) => {
-              const form = e.currentTarget;
-              const content = form.content.value.trim();
-              const rating = Number(form.rating.value);
-              if (!content || rating < 1) {
-                e.preventDefault();
-                alert("Please write a review and select a star rating first!");
-              }
-            }}
-          >
+      <Header
+        title=""
+        onBack={() => navigate(-1)}
+        rightContent={
+          <fetcher.Form method="post">
             <input type="hidden" name="bookId" value={_id} />
-            <textarea
-              name="content"
-              rows={5}
-              defaultValue={currentUserReview?.content || ""}
-              className="w-full border border-gray-300 rounded p-2 mb-2"
-              placeholder="What did you think of this book?"
-            />
-            <StarRatingSelect />
-            <button
-              type="submit"
-              name="_action"
-              value="postReview"
-              className="block w-full bg-[var(--color-primary)] text-white font-medium py-3 rounded-md text-center hover:bg-[var(--color-primary-dark)] transition-colors mb-12 mt-6"
-            >
-              Submit
+            <button type="submit" name="_action" value="toggleSave">
+              <Bookmark
+                className="w-6 h-6"
+                color={isSaved ? "#ff9900" : "#666"}
+                fill={isSaved ? "#ff9900" : "none"}
+              />
             </button>
           </fetcher.Form>
+        }
+      />
+      <div className="p-4">
+        {/* Cover & Title */}
+        <div className="flex flex-col items-center mb-4">
+          <img
+            src={coverImage?.url || ""}
+            alt={title}
+            className="w-40 h-60 object-cover mb-4 shadow"
+          />
+          <h1 className="text-xl font-semibold">{title}</h1>
+          <p className="text-sm text-gray-600">
+            by {author?.join(", ") || "Unknown Author"}
+          </p>
         </div>
-      )}
+
+        {/* Action buttons */}
+        <div className="flex justify-center space-x-4 mb-4">
+          <button className="border border-gray-300 px-4 py-2 rounded hover:bg-gray-200">
+            Reading mode
+          </button>
+          <button className="border border-gray-300 px-4 py-2 rounded hover:bg-gray-200">
+            Join the chat
+          </button>
+        </div>
+
+        {/* Info Row */}
+        <div className="flex items-center justify-center space-x-6 mb-4 text-sm">
+          <div className="flex items-center space-x-1">
+            <span className="font-bold">{rating?.toFixed(2) || "N/A"}</span>
+            <span className="text-yellow-500">★</span>
+          </div>
+          <div className="text-gray-700">{genres?.[0] || "No Genre"}</div>
+          <div className="text-gray-700">{pageCount || 0} pages</div>
+        </div>
+
+        {/* Description */}
+        <div className="bg-white p-4 rounded shadow flex-grow mb-8">
+          <h2 className="text-lg font-medium mb-2">Description</h2>
+          <ReadMore text={description || ""} />
+        </div>
+
+        {/* Other books by the same author */}
+        {booksBySameAuthor && booksBySameAuthor.length > 0 && (
+          <div className="mb-8">
+            <h2 className="text-md font-medium mb-2">
+              Other books by {author?.[0] ?? "this author"}
+            </h2>
+            <div className="flex space-x-4 overflow-x-auto">
+              {booksBySameAuthor.map((b) => (
+                <Link
+                  to={`/books/${b._id}`}
+                  key={b._id}
+                  className="min-w-[120px] flex flex-col items-center"
+                >
+                  <img
+                    src={b.coverImage?.url ?? ""}
+                    alt={b.title}
+                    className="w-24 h-36 object-cover mb-1 shadow"
+                  />
+                </Link>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Similar books by genre */}
+        <SimilarBooks books={similarBooks} />
+
+        {/* Reviews Section */}
+        <div className="mb-16">
+          <h2 className="text-md font-medium mb-2">Reviews</h2>
+          {localReviews.length > 0 ? (
+            localReviews.slice(0, reviewsToShow).map((review: any) => (
+              <div
+                key={review._id}
+                className="bg-white p-4 mb-2 rounded shadow relative"
+              >
+                <div className="flex items-center mb-2">
+                  <img
+                    src={review.user?.avatarUrl || "/default-avatar.jpeg"}
+                    alt={review.user?.name || "User"}
+                    className="w-8 h-8 rounded-full mr-2"
+                  />
+                  <div className="flex-1">
+                    <p className="font-semibold">
+                      {review.user?.name || "Deleted User"}
+                    </p>
+                    <div className="flex items-center justify-between text-xs text-gray-500 mt-1">
+                      <div className="flex space-x-1 text-yellow-500">
+                        {Array.from({ length: 5 }, (_, i) => (
+                          <svg
+                            key={i}
+                            xmlns="http://www.w3.org/2000/svg"
+                            viewBox="0 0 24 24"
+                            fill={i < review.rating ? "currentColor" : "none"}
+                            stroke="currentColor"
+                            className="w-4 h-4"
+                          >
+                            <path
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              strokeWidth={2}
+                              d="M12 17.27l5.18 3.05-1.64-6.07L20 9.24l-6.09-.52L12 3 10.09 8.72 4 9.24l4.46 4.99-1.64 6.07L12 17.27z"
+                            />
+                          </svg>
+                        ))}
+                      </div>
+                      <span className="ml-2">
+                        {new Date(review.createdAt).toLocaleDateString(
+                          "en-GB",
+                          {
+                            year: "numeric",
+                            month: "long",
+                            day: "numeric",
+                          },
+                        )}
+                      </span>
+                    </div>
+                  </div>
+                  {review.user?._id === currentUserId && (
+                    <button
+                      onClick={() => setEditing((prev) => !prev)}
+                      className="absolute top-2 right-2 text-gray-500"
+                    >
+                      <SquarePen />
+                    </button>
+                  )}
+                </div>
+                <ReadMore text={review.content || ""} />
+                <div className="flex items-center space-x-4 text-xs mt-2">
+                  <fetcher.Form method="post">
+                    <input type="hidden" name="reviewId" value={review._id} />
+                    <button
+                      type="submit"
+                      name="_action"
+                      value="helpful"
+                      className="flex items-center space-x-1 whitespace-nowrap"
+                    >
+                      <ThumbsUp className="w-4 h-4" />
+                      <span className="inline-block min-w-[2rem] text-center">
+                        {review.helpfulVotes.length || 0}
+                      </span>
+                    </button>
+                  </fetcher.Form>
+                  <fetcher.Form method="post">
+                    <input type="hidden" name="reviewId" value={review._id} />
+                    <button
+                      type="submit"
+                      name="_action"
+                      value="notHelpful"
+                      className="flex items-center space-x-1 whitespace-nowrap"
+                    >
+                      <ThumbsDown className="w-4 h-4" />
+                      <span className="inline-block min-w-[2rem] text-center">
+                        {review.notHelpfulVotes.length || 0}
+                      </span>
+                    </button>
+                  </fetcher.Form>
+                </div>
+              </div>
+            ))
+          ) : (
+            <p className="text-sm text-gray-600">No reviews yet.</p>
+          )}
+
+          <div className="flex justify-center">
+            {localReviews.length > reviewsToShow && (
+              <button
+                onClick={() => setReviewsToShow(reviewsToShow + 5)}
+                className="mt-4 text-blue-500"
+              >
+                More reviews
+                <ChevronDown className="w-4 h-4 inline-block ml-1" />
+              </button>
+            )}
+          </div>
+        </div>
+
+        {/* Write / Edit Review Section */}
+        {(!currentUserReview || editing) && (
+          <div className="mb-8 bg-white p-4 rounded shadow">
+            <h3 className="text-md font-medium mb-2">
+              {currentUserReview ? "Edit your review" : "Write a Review"}
+            </h3>
+            <fetcher.Form
+              method="post"
+              onSubmit={(e) => {
+                const form = e.currentTarget;
+                const content = form.content.value.trim();
+                const rating = Number(form.rating.value);
+                if (!content || rating < 1) {
+                  e.preventDefault();
+                  alert(
+                    "Please write a review and select a star rating first!",
+                  );
+                }
+              }}
+            >
+              <input type="hidden" name="bookId" value={_id} />
+              <textarea
+                name="content"
+                rows={5}
+                defaultValue={currentUserReview?.content || ""}
+                className="w-full border border-gray-300 rounded p-2 mb-2"
+                placeholder="What did you think of this book?"
+              />
+              <StarRatingSelect />
+              <button
+                type="submit"
+                name="_action"
+                value="postReview"
+                className="block w-full bg-[var(--color-primary)] text-white font-medium py-3 rounded-md text-center hover:bg-[var(--color-primary-dark)] transition-colors mb-12 mt-6"
+              >
+                Submit
+              </button>
+            </fetcher.Form>
+          </div>
+        )}
+      </div>
     </div>
   );
 }
