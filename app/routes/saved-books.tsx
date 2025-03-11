@@ -92,7 +92,7 @@ export default function SavedBooksPage({ loaderData }: Route.ComponentProps) {
         ) : (
           <ul className="space-y-4">
             {savedBooks.map((book) => (
-              <li key={book._id}>
+              <li key={book._id} className="bg-white p-4 rounded shadow">
                 <Link
                   to={`/books/${book._id}`}
                   className="flex items-center space-x-4"
