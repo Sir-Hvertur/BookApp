@@ -5,7 +5,7 @@ import { redirect } from "react-router";
 import { sessionStorage } from "~/services/session.server";
 import Book from "~/models/Book";
 import mongoose from "mongoose";
-import { StarRating } from "~/components/starRating";
+import { StarRating } from "~/components/StarRating";
 import { ChevronLeft } from "lucide-react";
 
 export async function loader({ request, params }: Route.LoaderArgs) {
@@ -60,14 +60,11 @@ export default function BookGenres() {
       <main className="p-4 flex-grow mb-16">
         <div className="space-y-4">
           {books.map((book) => {
-            // If the title is more than 40 characters, make the text smaller.
-            const isLongTitle = book.title && book.title.length > 35;
-            const titleClass = isLongTitle
-              ? "text-[0.6rem] font-semibold"
-              : "text-lg font-semibold";
-            const authorClass = isLongTitle
-              ? "text-[0.6rem] text-gray-600"
-              : "text-sm text-gray-600";
+            // Truncate title if longer than 35 characters.
+            const truncatedTitle =
+              book.title && book.title.length > 30
+                ? book.title.slice(0, 30) + "..."
+                : book.title;
 
             return (
               <div
@@ -85,10 +82,13 @@ export default function BookGenres() {
 
                 {/* Book Info */}
                 <div className="flex flex-col">
-                  <Link to={`/books/${book._id}`} className={titleClass}>
-                    {book.title}
+                  <Link
+                    to={`/books/${book._id}`}
+                    className="text-lg font-semibold"
+                  >
+                    {truncatedTitle}
                   </Link>
-                  <p className={authorClass}>
+                  <p className="text-sm text-gray-600">
                     by{" "}
                     {Array.isArray(book.author)
                       ? book.author.join(", ")
