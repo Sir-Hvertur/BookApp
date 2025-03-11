@@ -50,10 +50,10 @@ export async function loader({ request, params }: Route.LoaderArgs) {
   // Check if this book is already saved
   const isSaved = user.savedBooks?.some((savedId) => savedId.toString() === id);
 
-  // 1) Find books by the same author
+  // 1) Find books by the same author (exclude the current book)
   const booksBySameAuthor = await Book.find({
     author: { $in: book.author || [] },
-    _id: { $ne: book._id }, // exclude current
+    _id: { $ne: book._id },
   })
     .limit(5)
     .lean();
@@ -102,13 +102,18 @@ export async function loader({ request, params }: Route.LoaderArgs) {
     _id: b._id.toString(),
   }));
 
-  // 3) Fetch reviews for this book (new)
+  // Filter out any duplicate books from "other books by author" that also appear in "similar books"
+  const similarBookIds = new Set(transformedByGenre.map((b) => b._id));
+  const filteredByAuthor = transformedByAuthor.filter(
+    (b) => !similarBookIds.has(b._id),
+  );
+
+  // 3) Fetch reviews for this book
   const rawReviews = await Review.find({ book: id })
-    .populate("user", "name avatarUrl") // get the user's name & avatar
-    .sort({ createdAt: -1 }) // newest first
+    .populate("user", "name avatarUrl")
+    .sort({ createdAt: -1 })
     .lean();
 
-  // Convert _id and user._id to strings
   const reviews = rawReviews.map((r) => ({
     ...r,
     _id: r._id.toString(),
@@ -123,7 +128,7 @@ export async function loader({ request, params }: Route.LoaderArgs) {
   return {
     book: transformedBook,
     isSaved,
-    booksBySameAuthor: transformedByAuthor,
+    booksBySameAuthor: filteredByAuthor,
     booksBySameGenre: transformedByGenre,
     reviews,
     currentUserId: authUserId,
