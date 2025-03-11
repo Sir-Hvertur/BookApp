@@ -10,19 +10,21 @@ export let authenticator = new Authenticator<string>();
 // Tell the Authenticator to use the form strategy
 authenticator.use(
   new FormStrategy(async ({ form }) => {
-    const email = form.get("email");
+    let email = form.get("email");
     const password = form.get("password");
 
-    // do some validation, errors are saved in the sessionErrorKey
     if (!email || typeof email !== "string" || !email.trim()) {
       throw new Error("Email is required and must be a string");
     }
+
+    // Normalize email to lowercase
+    email = email.toLowerCase();
 
     if (!password || typeof password !== "string" || !password.trim()) {
       throw new Error("Password is required and must be a string");
     }
 
-    // verify the user
+    // verify the user using the normalized email
     return await verifyUser(email, password);
   }),
   "user-pass",
