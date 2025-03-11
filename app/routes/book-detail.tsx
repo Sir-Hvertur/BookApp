@@ -15,7 +15,7 @@ import {
 } from "lucide-react";
 import React from "react";
 import SimilarBooks from "~/components/SimilarBooks";
-import StarRatingSelect from "~/components/starRatingSelect";
+import StarRatingSelect from "~/components/StarRatingSelect";
 import ReadMore from "~/components/ReadMore";
 import Header from "~/components/Header";
 import BookInfo from "~/components/BookInfo";

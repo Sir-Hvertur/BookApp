@@ -43,7 +43,7 @@ export default function GenrePage() {
           className="relative overflow-hidden rounded shadow"
         >
           <ImageWithPlaceholder
-            src="/Romance.svg"
+            src="/Romance.png"
             alt="Romance"
             className="w-full h-full"
           />
@@ -55,7 +55,7 @@ export default function GenrePage() {
           className="relative overflow-hidden rounded shadow"
         >
           <ImageWithPlaceholder
-            src="/Thriller.svg"
+            src="/Thriller.png"
             alt="Thriller"
             className="w-full h-full"
           />
@@ -67,7 +67,7 @@ export default function GenrePage() {
           className="relative overflow-hidden rounded shadow"
         >
           <ImageWithPlaceholder
-            src="/Fiction.svg"
+            src="/Fiction.png"
             alt="Fiction"
             className="w-full h-full"
           />
@@ -79,7 +79,7 @@ export default function GenrePage() {
           className="relative overflow-hidden rounded shadow"
         >
           <ImageWithPlaceholder
-            src="/Fantasy.svg"
+            src="/Fantasy.png"
             alt="Fantasy"
             className="w-full h-full"
           />
@@ -91,7 +91,7 @@ export default function GenrePage() {
           className="relative overflow-hidden rounded shadow"
         >
           <ImageWithPlaceholder
-            src="/Drama.svg"
+            src="/Drama.png"
             alt="Drama"
             className="w-full h-full"
           />
@@ -103,7 +103,7 @@ export default function GenrePage() {
           className="relative overflow-hidden rounded shadow"
         >
           <ImageWithPlaceholder
-            src="/Classics.svg"
+            src="/Classics.png"
             alt="Classics"
             className="w-full h-full"
           />
