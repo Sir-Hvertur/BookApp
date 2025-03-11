@@ -60,7 +60,7 @@ export default function MyReviewsPage({ loaderData }: Route.ComponentProps) {
         }
       />
 
-      <main className="p-4">
+      <main className="p-4 mb-16">
         <div className="space-y-4">
           {reviews.map((review) => (
             <div key={review._id} className="bg-white p-4 rounded shadow">
