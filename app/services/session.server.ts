@@ -1,14 +1,22 @@
 import { createCookieSessionStorage } from "react-router";
 
-// export the whole sessionStorage object
+if (process.env.NODE_ENV === "production" && !process.env.SESSION_SECRET) {
+  throw new Error("SESSION_SECRET must be set in production");
+}
+
+const sessionSecret =
+  process.env.NODE_ENV === "production"
+    ? process.env.SESSION_SECRET! // non-null assertion because we've checked above
+    : process.env.SESSION_SECRET || "default_secret";
+
 export const sessionStorage = createCookieSessionStorage({
   cookie: {
-    name: "_session", // use any name you want here
-    sameSite: "lax", // this helps with CSRF
-    path: "/", // remember to add this so the cookie will work in all routes
-    httpOnly: true, // for security reasons, make this cookie http only
-    secrets: [process.env.SESSION_SECRET || "default_secret"],
-    secure: process.env.NODE_ENV === "production", // enable this in prod only
+    name: "_session",
+    sameSite: "lax",
+    path: "/",
+    httpOnly: true,
+    secrets: [sessionSecret],
+    secure: process.env.NODE_ENV === "production",
   },
 });
 
