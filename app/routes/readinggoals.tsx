@@ -4,9 +4,10 @@ import { sessionStorage } from "~/services/session.server";
 import User from "~/models/User";
 import Book from "~/models/Book";
 import ReadingSession from "~/models/ReadingSession";
-import { useState } from "react";
+import React, { useState } from "react";
 import type { Route } from "./+types/readinggoals";
 import Header from "~/components/Header";
+import AppButton from "~/components/ui/button";
 
 export async function loader({ request }: any) {
   const session = await sessionStorage.getSession(
@@ -97,8 +98,42 @@ export default function ReadingGoalsPage() {
 
   const navigate = useNavigate();
 
+  // State to show a short notification after clicking a button
+  const [notification, setNotification] = React.useState("");
+
+  // Helper to show a message for 2 seconds
+  function showNotification(msg: string) {
+    setNotification(msg);
+    setTimeout(() => setNotification(""), 3000);
+  }
+
+  // Click handler for saving goals
+  function handleSaveGoalsClick() {
+    // ...some logic to save goals...
+    showNotification("Goals saved!");
+  }
+
+  // Click handler for logging reading
+  function handleLogReadingClick() {
+    // ...some logic to log reading...
+    if (!selectedBookId) {
+      showNotification("Please select a book!");
+      return;
+    }
+
+    const pagesReadInput = document.querySelector(
+      'input[name="pagesRead"]',
+    ) as HTMLInputElement;
+    if (!pagesReadInput.value) {
+      showNotification("Please type a number for pages read!");
+      return;
+    }
+
+    showNotification("Reading logged!");
+  }
+
   return (
-    <div className="bg-white min-h-screen">
+    <div className="bg-white min-h-screen relative">
       <Header title="Reading Goals" onBack={() => navigate(-1)} />
       <main className="p-4">
         {/* Form: Update Goals */}
@@ -138,12 +173,7 @@ export default function ReadingGoalsPage() {
               placeholder="e.g. 6000"
             />
           </div>
-          <button
-            type="submit"
-            className="bg-blue-600 hover:bg-blue-700 transition-colors text-white px-4 py-2 rounded"
-          >
-            Save Goals
-          </button>
+          <AppButton onClick={handleSaveGoalsClick}>Save Goals</AppButton>
         </Form>
 
         {/* Book Selection for Logging Pages */}
@@ -157,7 +187,7 @@ export default function ReadingGoalsPage() {
                 onClick={() => setSelectedBookId(book._id)}
                 className={`border rounded px-2 py-1 text-sm text-left w-full transition-colors hover:bg-gray-200 ${
                   selectedBookId === book._id
-                    ? "bg-blue-500 text-white"
+                    ? "bg-[var(--color-primary)] text-white"
                     : "bg-white"
                 }`}
               >
@@ -181,14 +211,29 @@ export default function ReadingGoalsPage() {
               placeholder="e.g. 25"
             />
           </div>
-          <button
-            type="submit"
-            className="bg-green-600 hover:bg-green-700 transition-colors text-white px-4 py-2 rounded"
-          >
-            Log Reading
-          </button>
+          <AppButton onClick={handleLogReadingClick}>Log Reading</AppButton>
         </Form>
       </main>
+
+      {/* Notification (appears on the left) */}
+      {notification && (
+        <div
+          className="
+            absolute
+            bottom-20
+            right-4
+            border-2 border-[#4F2F2F]
+            bg-white
+            text-black
+            px-4
+            py-2
+            rounded-xl
+            shadow-md
+          "
+        >
+          {notification}
+        </div>
+      )}
     </div>
   );
 }
