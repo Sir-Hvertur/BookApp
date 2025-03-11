@@ -263,13 +263,13 @@ export default function Profile() {
       </main>
 
       {/* Footer with bottom logout button */}
-      <footer className="p-4 mb-24">
+      <footer className="p-4 mb-24 lg:justify-center lg:flex ">
         {!editMode && (
           <Form method="post">
             <input type="hidden" name="intent" value="logout" />
             <button
               type="submit"
-              className="w-full flex items-center justify-center space-x-2 bg-[var(--color-primary)] text-white py-3 rounded-md hover:bg-[var(--color-primary-dark)] transition-colors"
+              className=" lg:w-48 w-full flex items-center justify-center space-x-2 bg-[var(--color-primary)] text-white py-3 rounded-md hover:bg-[var(--color-primary-dark)] transition-colors"
             >
               <LogOut className="w-5 h-5" />
               <span>Log Out</span>

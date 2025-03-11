@@ -90,9 +90,9 @@ export default function Home({ loaderData }: Route.ComponentProps) {
   const { genres, searchResults, query } = loaderData;
 
   return (
-    <div className="flex flex-col min-h-screen">
+    <div className="flex flex-col min-h-screen lg:items-center">
       {/* Header / Search Bar */}
-      <header className="p-4 bg-white shadow flex items-center h-16">
+      <header className="p-4 bg-white shadow flex items-center h-16 w-full">
         <SearchBar query={query} />
       </header>
 

@@ -36,7 +36,7 @@ export default function GenrePage() {
       <Header title="Choose a genre" onBack={() => navigate(-1)} />
 
       {/* Main content: grid of genres */}
-      <main className="p-4 grid grid-cols-2 gap-4">
+      <main className="p-4 grid grid-cols-2 gap-4 lg:mb-16">
         {/* Romance */}
         <Link
           to="/genres/Romance"

@@ -223,10 +223,10 @@ export default function StatsPage() {
       </main>
 
       {/* Footer with bottom button */}
-      <footer className="p-4 mb-24">
+      <footer className="p-4 mb-24 lg:justify-center lg:flex">
         <button
           onClick={() => navigate("/readinggoals")}
-          className="w-full flex items-center justify-center space-x-2 bg-[var(--color-primary)] text-white py-3 rounded-md hover:bg-[var(--color-primary-dark)] transition-colors"
+          className=" lg:w-48 w-full flex items-center justify-center space-x-2 bg-[var(--color-primary)] text-white py-3 rounded-md hover:bg-[var(--color-primary-dark)] transition-colors"
         >
           <span>Adjust Reading Goals</span>
         </button>
