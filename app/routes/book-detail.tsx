@@ -18,6 +18,10 @@ import SimilarBooks from "~/components/SimilarBooks";
 import StarRatingSelect from "~/components/starRatingSelect";
 import ReadMore from "~/components/ReadMore";
 import Header from "~/components/Header";
+import BookInfo from "~/components/BookInfo";
+import InfoRow from "~/components/InfoRow";
+import ReviewCard from "~/components/ReviewCard";
+import ReviewForm from "~/components/ReviewForm";
 
 export async function loader({ request, params }: Route.LoaderArgs) {
   const session = await sessionStorage.getSession(
@@ -102,7 +106,7 @@ export async function loader({ request, params }: Route.LoaderArgs) {
     _id: b._id.toString(),
   }));
 
-  // Filter out duplicates: Fjern bøger fra "other books by author", der også findes i "similar books"
+  // Filter out duplicates: remove books from "other books by author" that also exist in "similar books"
   const similarBookIds = new Set(transformedByGenre.map((b) => b._id));
   const filteredByAuthor = transformedByAuthor.filter(
     (b) => !similarBookIds.has(b._id),
@@ -146,7 +150,7 @@ export default function BookDetailPage({ loaderData }: Route.ComponentProps) {
     currentUserId,
   } = loaderData;
 
-  // "Freeze" de andre bøger i state, så de ikke opdateres ved review-interaktioner
+  // "Freeze" the other books in state so they do not update during review interactions
   const [otherBooksByAuthor] = React.useState(booksBySameAuthor);
   const [similarBooks] = React.useState(booksBySameGenre);
 
@@ -227,28 +231,19 @@ export default function BookDetailPage({ loaderData }: Route.ComponentProps) {
         }
       />
       <div className="p-4">
-        {/* Cover & Title */}
-        <div className="flex flex-col items-center mb-4">
-          <img
-            src={coverImage?.url || ""}
-            alt={title}
-            className="w-40 h-60 object-cover mb-4 shadow"
-          />
-          <h1 className="text-xl font-semibold">{title}</h1>
-          <p className="text-sm text-gray-600">
-            by {author?.join(", ") || "Unknown Author"}
-          </p>
-        </div>
+        {/* Book Info */}
+        <BookInfo
+          coverImage={coverImage ? { url: coverImage.url || "" } : undefined}
+          title={title}
+          author={author}
+        />
 
         {/* Info Row */}
-        <div className="flex items-center justify-center space-x-6 mb-4 text-sm">
-          <div className="flex items-center space-x-1">
-            <span className="font-bold">{rating?.toFixed(2) || "N/A"}</span>
-            <span className="text-yellow-500">★</span>
-          </div>
-          <div className="text-gray-700">{genres?.[0] || "No Genre"}</div>
-          <div className="text-gray-700">{pageCount || 0} pages</div>
-        </div>
+        <InfoRow
+          rating={rating ?? undefined}
+          genre={genres?.[0]}
+          pageCount={pageCount ?? undefined}
+        />
 
         {/* Description */}
         <div className="bg-white p-4 rounded shadow flex-grow mb-8">
@@ -256,7 +251,7 @@ export default function BookDetailPage({ loaderData }: Route.ComponentProps) {
           <ReadMore text={description || ""} />
         </div>
 
-        {/* Other books by the same author (using frozen state) */}
+        {/* Other books by the same author */}
         {otherBooksByAuthor && otherBooksByAuthor.length > 0 && (
           <div className="mb-8">
             <h2 className="text-md font-medium mb-2">
@@ -287,99 +282,19 @@ export default function BookDetailPage({ loaderData }: Route.ComponentProps) {
         <div className="mb-16">
           <h2 className="text-md font-medium mb-2">Reviews</h2>
           {localReviews.length > 0 ? (
-            localReviews.slice(0, reviewsToShow).map((review: any) => (
-              <div
-                key={review._id}
-                className="bg-white p-4 mb-2 rounded shadow relative"
-              >
-                <div className="flex items-center mb-2">
-                  <img
-                    src={review.user?.avatarUrl || "/default-avatar.jpeg"}
-                    alt={review.user?.name || "User"}
-                    className="w-8 h-8 rounded-full mr-2"
-                  />
-                  <div className="flex-1">
-                    <p className="font-semibold">
-                      {review.user?.name || "Deleted User"}
-                    </p>
-                    <div className="flex items-center justify-between text-xs text-gray-500 mt-1">
-                      <div className="flex space-x-1 text-yellow-500">
-                        {Array.from({ length: 5 }, (_, i) => (
-                          <svg
-                            key={i}
-                            xmlns="http://www.w3.org/2000/svg"
-                            viewBox="0 0 24 24"
-                            fill={i < review.rating ? "currentColor" : "none"}
-                            stroke="currentColor"
-                            className="w-4 h-4"
-                          >
-                            <path
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                              strokeWidth={2}
-                              d="M12 17.27l5.18 3.05-1.64-6.07L20 9.24l-6.09-.52L12 3 10.09 8.72 4 9.24l4.46 4.99-1.64 6.07L12 17.27z"
-                            />
-                          </svg>
-                        ))}
-                      </div>
-                      <span className="ml-2">
-                        {new Date(review.createdAt).toLocaleDateString(
-                          "en-GB",
-                          {
-                            year: "numeric",
-                            month: "long",
-                            day: "numeric",
-                          },
-                        )}
-                      </span>
-                    </div>
-                  </div>
-                  {review.user?._id === currentUserId && (
-                    <button
-                      onClick={() => setEditing((prev) => !prev)}
-                      className="absolute top-2 right-2 text-gray-500"
-                    >
-                      <SquarePen />
-                    </button>
-                  )}
-                </div>
-                <ReadMore text={review.content || ""} />
-                <div className="flex items-center space-x-4 text-xs mt-2">
-                  <fetcher.Form method="post">
-                    <input type="hidden" name="reviewId" value={review._id} />
-                    <button
-                      type="submit"
-                      name="_action"
-                      value="helpful"
-                      className="flex items-center space-x-1 whitespace-nowrap"
-                    >
-                      <ThumbsUp className="w-4 h-4" />
-                      <span className="inline-block min-w-[2rem] text-center">
-                        {review.helpfulVotes.length || 0}
-                      </span>
-                    </button>
-                  </fetcher.Form>
-                  <fetcher.Form method="post">
-                    <input type="hidden" name="reviewId" value={review._id} />
-                    <button
-                      type="submit"
-                      name="_action"
-                      value="notHelpful"
-                      className="flex items-center space-x-1 whitespace-nowrap"
-                    >
-                      <ThumbsDown className="w-4 h-4" />
-                      <span className="inline-block min-w-[2rem] text-center">
-                        {review.notHelpfulVotes.length || 0}
-                      </span>
-                    </button>
-                  </fetcher.Form>
-                </div>
-              </div>
-            ))
+            localReviews
+              .slice(0, reviewsToShow)
+              .map((review: any) => (
+                <ReviewCard
+                  key={review._id}
+                  review={review}
+                  currentUserId={currentUserId}
+                  onEditToggle={() => setEditing((prev) => !prev)}
+                />
+              ))
           ) : (
             <p className="text-sm text-gray-600">No reviews yet.</p>
           )}
-
           <div className="flex justify-center">
             {localReviews.length > reviewsToShow && (
               <button
@@ -395,43 +310,7 @@ export default function BookDetailPage({ loaderData }: Route.ComponentProps) {
 
         {/* Write / Edit Review Section */}
         {(!currentUserReview || editing) && (
-          <div className="mb-8 bg-white p-4 rounded shadow">
-            <h3 className="text-md font-medium mb-2">
-              {currentUserReview ? "Edit your review" : "Write a Review"}
-            </h3>
-            <fetcher.Form
-              method="post"
-              onSubmit={(e) => {
-                const form = e.currentTarget;
-                const content = form.content.value.trim();
-                const rating = Number(form.rating.value);
-                if (!content || rating < 1) {
-                  e.preventDefault();
-                  alert(
-                    "Please write a review and select a star rating first!",
-                  );
-                }
-              }}
-            >
-              <input type="hidden" name="bookId" value={_id} />
-              <textarea
-                name="content"
-                rows={5}
-                defaultValue={currentUserReview?.content || ""}
-                className="w-full border border-gray-300 rounded p-2 mb-2"
-                placeholder="What did you think of this book?"
-              />
-              <StarRatingSelect />
-              <button
-                type="submit"
-                name="_action"
-                value="postReview"
-                className="block w-full bg-[var(--color-primary)] text-white font-medium py-3 rounded-md text-center hover:bg-[var(--color-primary-dark)] transition-colors mb-12 mt-6"
-              >
-                Submit
-              </button>
-            </fetcher.Form>
-          </div>
+          <ReviewForm bookId={_id} currentUserReview={currentUserReview} />
         )}
       </div>
     </div>
