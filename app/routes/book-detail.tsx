@@ -157,28 +157,33 @@ export default function BookDetailPage({ loaderData }: Route.ComponentProps) {
   } = book;
   const fetcher = useFetcher();
 
-  // Initialize local reviews state and editing flag
+  // Initialize optimistic state for the bookmark toggle.
+  const [optimisticIsSaved, setOptimisticIsSaved] = React.useState(isSaved);
+  React.useEffect(() => {
+    setOptimisticIsSaved(isSaved);
+  }, [isSaved]);
+
+  const handleBookmarkClick = () => {
+    setOptimisticIsSaved(!optimisticIsSaved);
+  };
+
+  // (The rest of your review logic and other states remain unchanged.)
   const [localReviews, setLocalReviews] = React.useState(reviews);
   const [editing, setEditing] = React.useState(() => {
     return !reviews.find((r) => r.user?._id === currentUserId);
   });
-
-  // State for review pagination
   const [reviewsToShow, setReviewsToShow] = React.useState(2);
 
-  // Reset reviews and editing state when switching to a different book
   React.useEffect(() => {
     setLocalReviews(reviews);
     const userReview = reviews.find((r) => r.user?._id === currentUserId);
     setEditing(!userReview);
   }, [book._id, reviews, currentUserId]);
 
-  // Only reset reviewsToShow when the book id changes
   React.useEffect(() => {
     setReviewsToShow(2);
   }, [book._id]);
 
-  // Update local reviews when a new review is added or updated
   React.useEffect(() => {
     if (fetcher.data && fetcher.data.review?._id) {
       setLocalReviews((prev) => {
@@ -188,39 +193,43 @@ export default function BookDetailPage({ loaderData }: Route.ComponentProps) {
             r._id === fetcher.data.review._id ? fetcher.data.review : r,
           );
         } else {
-          // Prepend the new review so it appears at the top
           return [fetcher.data.review, ...prev];
         }
       });
-      // Hide the form after a successful submission
       setEditing(false);
     }
   }, [fetcher.data]);
 
-  // Identify the current user's review (if any)
   const currentUserReview = localReviews.find(
     (r) => r.user?._id === currentUserId,
   );
 
   return (
     <div className="flex flex-col min-h-screen bg-neutral-50">
-      {/* Top bar with back arrow and bookmark */}
+      {/* Top bar with back arrow and optimistic bookmark */}
       <Header
         title=""
         onBack={() => navigate(-1)}
         rightContent={
           <fetcher.Form method="post">
             <input type="hidden" name="bookId" value={_id} />
-            <button type="submit" name="_action" value="toggleSave">
+            <button
+              type="submit"
+              name="_action"
+              value="toggleSave"
+              onClick={handleBookmarkClick}
+              disabled={fetcher.state !== "idle"}
+            >
               <Bookmark
                 className="w-6 h-6"
-                color={isSaved ? "#ff9900" : "#666"}
-                fill={isSaved ? "#ff9900" : "none"}
+                color={optimisticIsSaved ? "#ff9900" : "#666"}
+                fill={optimisticIsSaved ? "#ff9900" : "none"}
               />
             </button>
           </fetcher.Form>
         }
       />
+
       <div className="p-4">
         {/* Book Info */}
         <BookInfo
