@@ -5,6 +5,7 @@ import User from "~/models/User";
 import ReadingSession from "~/models/ReadingSession";
 import Header from "~/components/Header";
 import AppButton from "~/components/ui/button";
+import GoalProgressBar from "~/components/GoalProgressBar";
 
 export async function loader({ request }: { request: Request }) {
   const session = await sessionStorage.getSession(
@@ -181,12 +182,6 @@ export default function StatsPage() {
     booksFinished: number;
   }>();
 
-  const dailyPct = dailyGoal > 0 ? Math.min((daily / dailyGoal) * 100, 100) : 0;
-  const monthlyPct =
-    monthlyGoal > 0 ? Math.min((monthly / monthlyGoal) * 100, 100) : 0;
-  const yearlyPct =
-    yearlyGoal > 0 ? Math.min((yearly / yearlyGoal) * 100, 100) : 0;
-
   const navigate = useNavigate();
 
   return (
@@ -195,50 +190,26 @@ export default function StatsPage() {
 
       {/* Main content */}
       <main className="p-4 flex-grow">
-        <div className="mb-6 bg-white">
-          <div className="flex justify-between mb-1">
-            <span>
-              {daily} of {dailyGoal} pages
-            </span>
-            <span>{Math.floor(dailyPct)}%</span>
-          </div>
-          <div className="w-full bg-gray-200 h-3 rounded overflow-hidden">
-            <div
-              className="bg-blue-600 h-3 rounded"
-              style={{ width: `${dailyPct}%` }}
-            />
-          </div>
-        </div>
+        <GoalProgressBar
+          title="Daily Goal"
+          pagesRead={daily}
+          goal={dailyGoal}
+          progressColor="bg-blue-600"
+        />
 
-        <div className="mb-6 bg-white">
-          <div className="flex justify-between mb-1">
-            <span>
-              {monthly} of {monthlyGoal} pages
-            </span>
-            <span>{Math.floor(monthlyPct)}%</span>
-          </div>
-          <div className="w-full bg-gray-200 h-3 rounded overflow-hidden">
-            <div
-              className="bg-green-600 h-3 rounded"
-              style={{ width: `${monthlyPct}%` }}
-            />
-          </div>
-        </div>
+        <GoalProgressBar
+          title="Monthly Goal"
+          pagesRead={monthly}
+          goal={monthlyGoal}
+          progressColor="bg-green-600"
+        />
 
-        <div className="mb-6 bg-white">
-          <div className="flex justify-between mb-1">
-            <span>
-              {yearly} of {yearlyGoal} pages
-            </span>
-            <span>{Math.floor(yearlyPct)}%</span>
-          </div>
-          <div className="w-full bg-gray-200 h-3 rounded overflow-hidden">
-            <div
-              className="bg-red-600 h-3 rounded"
-              style={{ width: `${yearlyPct}%` }}
-            />
-          </div>
-        </div>
+        <GoalProgressBar
+          title="Yearly Goal"
+          pagesRead={yearly}
+          goal={yearlyGoal}
+          progressColor="bg-red-600"
+        />
 
         <div className="mb-6 bg-white p-4 mt-8">
           <h3 className="text-lg font-semibold mb-2">
@@ -259,6 +230,7 @@ export default function StatsPage() {
             minutes
           </p>
         </div>
+
         {/* Currently Reading Section */}
         <h3 className="text-lg font-semibold mt-8 mb-2">Currently Reading</h3>
         {readingProgress.length ? (
