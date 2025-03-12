@@ -34,6 +34,7 @@ export default function SearchBar({
   const [searchQuery, setSearchQuery] = useState(query);
   const [filteredSuggestions, setFilteredSuggestions] = useState<string[]>([]);
   const [selectedIndex, setSelectedIndex] = useState<number>(-1);
+  const [searching, setSearching] = useState<boolean>(false);
   const inputRef = useRef<HTMLInputElement>(null);
 
   // Determine if all filters are off, in which case treat as if all are active.
@@ -48,8 +49,12 @@ export default function SearchBar({
 
     if (!value.trim()) {
       setFilteredSuggestions([]);
+      setSearching(false);
       return;
     }
+
+    // Set spinner to active
+    setSearching(true);
 
     const lowerValue = value.toLowerCase();
     const suggestionSet = new Set<string>();
@@ -57,7 +62,6 @@ export default function SearchBar({
     // Loop through books and compute a suggestion string for each match.
     (booksData as Book[]).forEach((book) => {
       let suggestion: string | null = null;
-      // Check title if filter is active or all filters are off.
       if (
         (activeFilters.title || allFiltersOff) &&
         book.title.toLowerCase().includes(lowerValue)
@@ -141,6 +145,14 @@ export default function SearchBar({
         >
           <Search className="w-5 h-5" />
         </button>
+        {/* Search spinner for mobile */}
+        <div
+          id="search-spinner"
+          className={`absolute left-2 top-3 w-4 h-4 bg-[url('data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 fill=%27none%27 viewBox=%270 0 24 24%27%3E%3Cpath stroke=%27%23000%27 strokeLinecap=%27round%27 strokeLinejoin=%27round%27 strokeWidth=%272%27 d=%27M20 4v5h-.582m0 0a8.001 8.001 0 00-15.356 2m15.356-2H15M4 20v-5h.581m0 0a8.003 8.003 0 0015.357-2M4.581 15H9%27 /%3E%3C/svg%3E')] bg-cover animate-spin transition-opacity ${
+            searching ? "opacity-100" : "opacity-0"
+          }`}
+          aria-hidden="true"
+        />
       </Form>
 
       {filteredSuggestions.length > 0 && (
