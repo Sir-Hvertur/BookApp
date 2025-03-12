@@ -25,7 +25,7 @@ export default function BottomNav() {
               key={label}
               to={to}
               className={`flex flex-col items-center 
-                ${isActive ? "text-black" : "text-gray-500"} 
+                ${isActive ? "text-[var(--color-primary)]" : "text-gray-500"} 
                 hover:text-black`}
             >
               <Icon className="w-6 h-6 mb-1" />
