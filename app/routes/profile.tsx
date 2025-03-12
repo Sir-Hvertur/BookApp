@@ -265,7 +265,7 @@ export default function Profile() {
       </main>
 
       {/* Footer with bottom logout button */}
-      <footer className="p-4 mb-24 lg:justify-center lg:flex ">
+      <footer className="p-4 mb-24 flex justify-center lg:justify-center">
         {!editMode && (
           <Form method="post">
             <input type="hidden" name="intent" value="logout" />

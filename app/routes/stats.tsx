@@ -223,7 +223,7 @@ export default function StatsPage() {
       </main>
 
       {/* Footer with bottom button */}
-      <footer className="p-4 mb-24 lg:justify-center lg:flex">
+      <footer className="p-4 mb-24 lg:justify-center lg:flex flex justify-center">
         <AppButton onClick={() => navigate("/readinggoals")} className="w-48">
           <span>Reading Goals</span>
         </AppButton>
