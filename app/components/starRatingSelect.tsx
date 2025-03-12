@@ -1,7 +1,12 @@
+// components/starRatingSelect.tsx
 import React, { useState } from "react";
 
-const StarRatingSelect = () => {
-  const [rating, setRating] = useState(0);
+interface StarRatingSelectProps {
+  initialRating?: number;
+}
+
+const StarRatingSelect = ({ initialRating = 0 }: StarRatingSelectProps) => {
+  const [rating, setRating] = useState(initialRating);
   const [hover, setHover] = useState(0);
 
   return (

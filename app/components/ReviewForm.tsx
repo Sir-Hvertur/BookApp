@@ -1,3 +1,4 @@
+// components/ReviewForm.tsx
 import { Form as FetcherForm } from "react-router";
 import StarRatingSelect from "~/components/starRatingSelect";
 
@@ -24,7 +25,7 @@ export default function ReviewForm({
           className="w-full border border-gray-300 rounded p-2 mb-2"
           placeholder="What did you think of this book?"
         />
-        <StarRatingSelect />
+        <StarRatingSelect initialRating={currentUserReview?.rating || 0} />
         <button
           type="submit"
           name="_action"
