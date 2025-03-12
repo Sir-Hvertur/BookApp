@@ -133,11 +133,11 @@ export default function ReadingGoalsPage() {
   }
 
   return (
-    <div className="bg-white min-h-screen relative">
+    <div className="bg-neutral-50 min-h-screen flex flex-col">
       <Header title="Reading Goals" onBack={() => navigate(-1)} />
-      <main className="p-4">
+      <main className="p-4 ">
         {/* Form: Update Goals */}
-        <Form method="post" className="mb-8">
+        <Form method="post" className="mb-6 bg-white">
           <h2 className="text-lg font-semibold mb-2">Set or Edit Goals</h2>
           <input type="hidden" name="_action" value="updateGoals" />
           <div className="mb-4">
@@ -177,7 +177,7 @@ export default function ReadingGoalsPage() {
         </Form>
 
         {/* Book Selection for Logging Pages */}
-        <div className="mb-8">
+        <div className="mb-6 bg-white">
           <h2 className="text-lg font-semibold mb-2">Select a Book</h2>
           <div className="grid grid-cols-2 gap-2">
             {books.map((book) => (
@@ -198,8 +198,10 @@ export default function ReadingGoalsPage() {
         </div>
 
         {/* Form: Log Pages Read */}
-        <Form method="post" className="mb-8">
-          <h2 className="text-lg font-semibold mb-2">Log Your Reading</h2>
+        <Form method="post" className="mb-6 bg-white">
+          <h2 className="text-lg font-semibold mb-6 bg-white">
+            Log Your Reading
+          </h2>
           <input type="hidden" name="_action" value="logReading" />
           <input type="hidden" name="bookId" value={selectedBookId || ""} />
           <div className="mb-4">
