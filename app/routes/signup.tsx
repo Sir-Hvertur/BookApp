@@ -88,6 +88,31 @@ export default function SignUp({ actionData }: Route.ComponentProps) {
 export async function action({ request }: Route.ActionArgs) {
   try {
     const formData = await request.formData();
+    const name = formData.get("name")?.toString();
+    const email = formData.get("email")?.toString();
+    const password = formData.get("password")?.toString();
+
+    if (!name || !email || !password) {
+      return data({
+        error: "All fields (name, email, and password) are required.",
+      });
+    }
+
+    // Regex:
+    // - At least 12 characters,
+    // - At least one lowercase letter,
+    // - At least one uppercase letter,
+    // - At least one digit,
+    // - At least one special character.
+    const passwordRegex =
+      /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]).{12,}$/;
+    if (!passwordRegex.test(password)) {
+      return data({
+        error:
+          "Password must be at least 12 characters long and include uppercase letters, lowercase letters, a number, and a special character.",
+      });
+    }
+
     const newUser = Object.fromEntries(formData);
     await User.create(newUser);
     return redirect("/signin");
