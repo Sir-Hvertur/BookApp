@@ -1,5 +1,6 @@
 // components/BookCard.tsx
-import { Link, Form } from "react-router";
+import React, { useState, useEffect } from "react";
+import { Link, useFetcher } from "react-router";
 import { Bookmark } from "lucide-react";
 import { StarRating } from "./starRating";
 import ImageWithSpinner from "./ImageWithSpinner";
@@ -26,6 +27,22 @@ interface BookCardProps {
 }
 
 export default function BookCard({ book, showBookmark = true }: BookCardProps) {
+  const fetcher = useFetcher();
+  // Local state for optimistic update, initialized with the prop value.
+  const [optimisticIsSaved, setOptimisticIsSaved] = useState(
+    book.isSaved || false,
+  );
+
+  // Keep local state in sync with the book prop.
+  useEffect(() => {
+    setOptimisticIsSaved(book.isSaved || false);
+  }, [book.isSaved]);
+
+  // When the user clicks the bookmark button, update UI immediately.
+  const handleBookmarkClick = () => {
+    setOptimisticIsSaved(!optimisticIsSaved);
+  };
+
   return (
     <li className="bg-white rounded shadow p-3 flex items-start space-x-3">
       <Link to={`/books/${book._id}`} className="flex-shrink-0">
@@ -52,21 +69,24 @@ export default function BookCard({ book, showBookmark = true }: BookCardProps) {
         </Link>
       </div>
       {showBookmark && (
-        <Form method="post" replace>
+        <fetcher.Form method="post">
           <input type="hidden" name="bookId" value={book._id} />
           <button
             type="submit"
             name="_action"
             value="toggleSave"
+            onClick={handleBookmarkClick}
             className="text-gray-600 hover:text-gray-900"
+            // Disable the button while a submission is in progress
+            disabled={fetcher.state !== "idle"}
           >
             <Bookmark
               className="w-5 h-5"
-              color={book.isSaved ? "#ff9900" : "#666"}
-              fill={book.isSaved ? "#ff9900" : "none"}
+              color={optimisticIsSaved ? "#ff9900" : "#666"}
+              fill={optimisticIsSaved ? "#ff9900" : "none"}
             />
           </button>
-        </Form>
+        </fetcher.Form>
       )}
     </li>
   );
