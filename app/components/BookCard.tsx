@@ -1,5 +1,6 @@
 import { Link, Form } from "react-router";
 import { Bookmark } from "lucide-react";
+import { StarRating } from "./starRating";
 
 interface Book {
   _id: string;
@@ -23,7 +24,7 @@ interface BookCardProps {
 
 export default function BookCard({ book }: BookCardProps) {
   return (
-    <li className="border rounded p-3 flex items-start space-x-3">
+    <li className="bg-white rounded shadow p-3 flex items-start space-x-3">
       <Link to={`/books/${book._id}`} className="flex-shrink-0">
         <img
           src={book.coverImage?.url || ""}
@@ -41,7 +42,10 @@ export default function BookCard({ book }: BookCardProps) {
             <span className="font-bold">
               {book.rating?.toFixed(2) || "N/A"}
             </span>
-            <span className="text-yellow-500">★</span>
+            <span>
+              {" "}
+              <StarRating rating={book.rating ?? 0} />
+            </span>
           </div>
         </Link>
       </div>

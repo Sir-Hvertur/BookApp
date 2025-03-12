@@ -239,8 +239,8 @@ export default function StatsPage() {
             />
           </div>
         </div>
-        {/* Ny Statistik Sektion */}
-        <div className="mb-6 bg-white p-4">
+
+        <div className="mb-6 bg-white p-4 mt-8">
           <h3 className="text-lg font-semibold mb-2">
             Overall Reading Statistics
           </h3>
