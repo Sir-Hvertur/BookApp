@@ -1,4 +1,6 @@
+// components/GenreSection.tsx
 import { Link } from "react-router";
+import ImageWithSpinner from "./ImageWithSpinner";
 
 interface Book {
   _id: string;
@@ -28,7 +30,7 @@ export default function GenreSection({ genre, books }: GenreSectionProps) {
             to={`/books/${book._id}`}
             className="w-36 flex-shrink-0 border-0 p-2 rounded text-left"
           >
-            <img
+            <ImageWithSpinner
               src={book.coverImage?.url || ""}
               alt={book.title}
               className="w-full h-48 object-cover mb-2"

@@ -4,15 +4,7 @@ import { sessionStorage } from "~/services/session.server";
 import type { Route } from "./+types/book-detail";
 import User from "~/models/User";
 import Review from "~/models/Review";
-import {
-  Bookmark,
-  ChevronLeft,
-  ThumbsDown,
-  ThumbsUp,
-  SquarePen,
-  ChevronRight,
-  ChevronDown,
-} from "lucide-react";
+import { Bookmark, ChevronDown } from "lucide-react";
 import React from "react";
 import SimilarBooks from "~/components/SimilarBooks";
 import ReadMore from "~/components/ReadMore";

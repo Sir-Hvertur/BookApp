@@ -2,6 +2,7 @@
 import { Link, Form } from "react-router";
 import { Bookmark } from "lucide-react";
 import { StarRating } from "./starRating";
+import ImageWithSpinner from "./ImageWithSpinner";
 
 interface Book {
   _id: string;
@@ -28,7 +29,7 @@ export default function BookCard({ book, showBookmark = true }: BookCardProps) {
   return (
     <li className="bg-white rounded shadow p-3 flex items-start space-x-3">
       <Link to={`/books/${book._id}`} className="flex-shrink-0">
-        <img
+        <ImageWithSpinner
           src={book.coverImage?.url || ""}
           alt={book.title}
           className="w-16 h-24 object-cover"

@@ -12,7 +12,6 @@ import Review from "~/models/Review";
 import {
   Bookmark,
   FileText,
-  BookOpen,
   Star,
   LogOut,
   ChevronRight,
