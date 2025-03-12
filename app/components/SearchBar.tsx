@@ -3,6 +3,8 @@ import { Form } from "react-router";
 import { Search } from "lucide-react";
 import booksData from "../../data/books.json";
 
+export type FilterType = "author" | "title" | "genre";
+
 interface Book {
   title: string;
   author: string[];
@@ -22,13 +24,21 @@ interface Book {
 
 interface SearchBarProps {
   query?: string;
+  activeFilters: Record<FilterType, boolean>;
 }
 
-export default function SearchBar({ query = "" }: SearchBarProps) {
+export default function SearchBar({
+  query = "",
+  activeFilters,
+}: SearchBarProps) {
   const [searchQuery, setSearchQuery] = useState(query);
   const [filteredSuggestions, setFilteredSuggestions] = useState<string[]>([]);
   const [selectedIndex, setSelectedIndex] = useState<number>(-1);
   const inputRef = useRef<HTMLInputElement>(null);
+
+  // Determine if all filters are off, in which case treat as if all are active.
+  const allFiltersOff =
+    !activeFilters.title && !activeFilters.author && !activeFilters.genre;
 
   // Handler for input changes
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -44,50 +54,42 @@ export default function SearchBar({ query = "" }: SearchBarProps) {
     const lowerValue = value.toLowerCase();
     const suggestionSet = new Set<string>();
 
-    // Loop through books and compute a suggestion string for each match
+    // Loop through books and compute a suggestion string for each match.
     (booksData as Book[]).forEach((book) => {
-      const titleMatches = book.title.toLowerCase().includes(lowerValue);
-      const authorMatches = book.author.some((author) =>
-        author.toLowerCase().includes(lowerValue),
-      );
-      const genresMatches = book.genres.some((genre) =>
-        genre.toLowerCase().includes(lowerValue),
-      );
-
-      if (titleMatches || authorMatches || genresMatches) {
-        let suggestion: string | null = null;
-        // Prefer title if it matches
-        if (titleMatches) {
-          suggestion = book.title;
-        } else {
-          // Otherwise, check for matching author
-          const matchedAuthor = book.author.find((author) =>
-            author.toLowerCase().includes(lowerValue),
-          );
-          if (matchedAuthor) {
-            suggestion = matchedAuthor;
-          } else {
-            // Otherwise, use the matching genre
-            const matchedGenre = book.genres.find((genre) =>
-              genre.toLowerCase().includes(lowerValue),
-            );
-            if (matchedGenre) {
-              suggestion = matchedGenre;
-            }
-          }
+      let suggestion: string | null = null;
+      // Check title if filter is active or all filters are off.
+      if (
+        (activeFilters.title || allFiltersOff) &&
+        book.title.toLowerCase().includes(lowerValue)
+      ) {
+        suggestion = book.title;
+      } else if (activeFilters.author || allFiltersOff) {
+        const matchedAuthor = book.author.find((author) =>
+          author.toLowerCase().includes(lowerValue),
+        );
+        if (matchedAuthor) {
+          suggestion = matchedAuthor;
         }
-        if (suggestion) {
-          suggestionSet.add(suggestion);
+      }
+      if (!suggestion && (activeFilters.genre || allFiltersOff)) {
+        const matchedGenre = book.genres.find((genre) =>
+          genre.toLowerCase().includes(lowerValue),
+        );
+        if (matchedGenre) {
+          suggestion = matchedGenre;
         }
+      }
+      if (suggestion) {
+        suggestionSet.add(suggestion);
       }
     });
 
-    // Limit suggestions to 6 unique entries
+    // Limit suggestions to 6 unique entries.
     const suggestionsArray = Array.from(suggestionSet).slice(0, 6);
     setFilteredSuggestions(suggestionsArray);
   };
 
-  // When a suggestion is clicked or selected with Enter
+  // When a suggestion is clicked or selected with Enter.
   const handleSuggestionClick = (suggestion: string) => {
     setSearchQuery(suggestion);
     setFilteredSuggestions([]);
@@ -95,7 +97,7 @@ export default function SearchBar({ query = "" }: SearchBarProps) {
     inputRef.current?.focus();
   };
 
-  // Handle keyboard navigation
+  // Handle keyboard navigation.
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (filteredSuggestions.length === 0) return;
     if (e.key === "ArrowDown") {
@@ -114,7 +116,7 @@ export default function SearchBar({ query = "" }: SearchBarProps) {
     }
   };
 
-  // Clear suggestions on form submission
+  // Clear suggestions on form submission.
   const handleSubmit = (e: React.FormEvent) => {
     setFilteredSuggestions([]);
   };
@@ -130,7 +132,7 @@ export default function SearchBar({ query = "" }: SearchBarProps) {
           onChange={handleChange}
           onKeyDown={handleKeyDown}
           placeholder="Search..."
-          className="w-full pl-8 pr-10 py-2 rounded-full border-2 text-gray-800 placeholder-gray-400 focus:outline-none"
+          className="w-full pl-8 pr-10 py-2 rounded-full border-2 border-gray-300 text-gray-800 placeholder-gray-400 focus:outline-none"
           autoComplete="off"
         />
         <button
