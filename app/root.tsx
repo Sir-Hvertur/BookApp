@@ -10,7 +10,7 @@ import {
 
 import type { Route } from "./+types/root";
 import "./app.css";
-import Nav from "~/components/navbar";
+import Nav from "~/components/Navbar";
 import { sessionStorage } from "./services/session.server";
 
 export const links: Route.LinksFunction = () => [
