@@ -23,6 +23,8 @@ import {
 } from "lucide-react";
 import { useState, type ChangeEvent } from "react";
 import Header from "~/components/Header";
+import App from "~/root";
+import AppButton from "~/components/ui/button";
 
 export async function loader({ request }: any) {
   const session = await sessionStorage.getSession(
@@ -267,13 +269,10 @@ export default function Profile() {
         {!editMode && (
           <Form method="post">
             <input type="hidden" name="intent" value="logout" />
-            <button
-              type="submit"
-              className=" lg:w-48 w-full flex items-center justify-center space-x-2 bg-[var(--color-primary)] text-white py-3 rounded-md hover:bg-[var(--color-primary-dark)] transition-colors"
-            >
+            <AppButton className="w-48">
               <LogOut className="w-5 h-5" />
               <span>Log Out</span>
-            </button>
+            </AppButton>
           </Form>
         )}
       </footer>

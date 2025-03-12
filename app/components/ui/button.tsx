@@ -18,14 +18,14 @@ export default function AppButton({
         inline-flex items-center justify-center
         px-4 py-2
         border-2 border-[#4F2F2F]
-        text-[#4F2F2F]
+        text-white
         rounded-full
-        bg-white
-        hover:bg-[#4F2F2F]
-        hover:text-white
+     bg-[var(--color-primary)]
+        hover:bg-[var(--color-primary-dark)]
         transition-colors
         ${className}
       `}
+      type="submit"
     >
       {children}
     </button>

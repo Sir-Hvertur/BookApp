@@ -4,6 +4,7 @@ import { sessionStorage } from "~/services/session.server";
 import User from "~/models/User";
 import ReadingSession from "~/models/ReadingSession";
 import Header from "~/components/Header";
+import AppButton from "~/components/ui/button";
 
 export async function loader({ request }: { request: Request }) {
   const session = await sessionStorage.getSession(
@@ -223,12 +224,9 @@ export default function StatsPage() {
 
       {/* Footer with bottom button */}
       <footer className="p-4 mb-24 lg:justify-center lg:flex">
-        <button
-          onClick={() => navigate("/readinggoals")}
-          className=" lg:w-48 w-full flex items-center justify-center space-x-2 bg-[var(--color-primary)] text-white py-3 rounded-md hover:bg-[var(--color-primary-dark)] transition-colors"
-        >
-          <span>Adjust Reading Goals</span>
-        </button>
+        <AppButton onClick={() => navigate("/readinggoals")} className="w-48">
+          <span>Reading Goals</span>
+        </AppButton>
       </footer>
     </div>
   );
