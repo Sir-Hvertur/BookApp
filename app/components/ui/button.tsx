@@ -17,7 +17,7 @@ export default function AppButton({
       className={`
         inline-flex items-center justify-center
         px-4 py-2
-        border-2 border-[#4F2F2F]
+        border-2
         text-white
         rounded-full
      bg-[var(--color-primary)]

@@ -4,8 +4,9 @@
 
 /* Define custom CSS variables (colors, fonts, etc.) */
 :root {
-  --color-primary: #5c4033;
-  --color-primary-dark: #4e372c;
+  --color-primary: #133e87;
+  --color-primary-dark: #608bc1;
+  --color-secondary: #cbdceb;
   --font-sans:
     "Inter", ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji",
     "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
