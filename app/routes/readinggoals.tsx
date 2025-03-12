@@ -8,6 +8,7 @@ import React, { useState } from "react";
 import type { Route } from "./+types/readinggoals";
 import Header from "~/components/Header";
 import AppButton from "~/components/ui/button";
+import mongoose from "mongoose";
 
 export async function loader({ request }: any) {
   const session = await sessionStorage.getSession(
@@ -20,20 +21,38 @@ export async function loader({ request }: any) {
   const user = await User.findById(userId).lean();
   if (!user) return redirect("/signin");
 
-  // Use savedBooks instead of all books – her henter vi også pageCount
+  // Use savedBooks instead of all books – henter også pageCount
   const books = await Book.find({
     _id: { $in: user.savedBooks },
   }).lean();
+
+  // For each book, udregn antallet af sider, der allerede er logget
+  const booksWithLoggedPages = await Promise.all(
+    books.map(async (b) => {
+      const agg = await ReadingSession.aggregate([
+        {
+          $match: {
+            user: new mongoose.Types.ObjectId(userId),
+            book: new mongoose.Types.ObjectId(b._id),
+          },
+        },
+        { $group: { _id: null, totalPages: { $sum: "$pagesRead" } } },
+      ]);
+      const loggedPages = agg[0]?.totalPages || 0;
+      return {
+        _id: b._id.toString(),
+        title: b.title,
+        pageCount: b.pageCount,
+        loggedPages,
+      };
+    }),
+  );
 
   return Response.json({
     dailyGoal: user.readingGoals?.daily || 0,
     monthlyGoal: user.readingGoals?.monthly || 0,
     yearlyGoal: user.readingGoals?.yearly || 0,
-    books: books.map((b) => ({
-      _id: b._id.toString(),
-      title: b.title,
-      pageCount: b.pageCount, // Tilføjet for at kunne validere maks antal sider
-    })),
+    books: booksWithLoggedPages,
   });
 }
 
@@ -69,6 +88,39 @@ export async function action({ request }: Route.ActionArgs) {
     const duration = Number(formData.get("duration") || 0);
     if (!bookId) return redirect("/readinggoals");
 
+    // Valider, at duration er større end 0
+    if (isNaN(duration) || duration <= 0) {
+      return redirect("/readinggoals?error=InvalidDuration");
+    }
+
+    // Hent bogen for at få dens totale sideantal
+    const book = await Book.findById(bookId);
+    if (!book) {
+      return redirect("/readinggoals?error=BookNotFound");
+    }
+
+    // Udregn antallet af sider, der allerede er logget for denne bog for brugeren
+    const agg = await ReadingSession.aggregate([
+      {
+        $match: {
+          user: new mongoose.Types.ObjectId(userId),
+          book: new mongoose.Types.ObjectId(bookId),
+        },
+      },
+      {
+        $group: { _id: null, totalPages: { $sum: "$pagesRead" } },
+      },
+    ]);
+    const loggedPages = agg[0]?.totalPages || 0;
+    const remainingPages = (book.pageCount ?? 0) - loggedPages;
+
+    // Hvis de nye sider overstiger de resterende sider, afvis logningen
+    if (pagesRead > remainingPages) {
+      return redirect(
+        `/readinggoals?error=ExceedsPageCount&maxPages=${remainingPages}`,
+      );
+    }
+
     await ReadingSession.create({
       user: userId,
       book: bookId,
@@ -89,7 +141,12 @@ export default function ReadingGoalsPage() {
     dailyGoal: number;
     monthlyGoal: number;
     yearlyGoal: number;
-    books: { _id: string; title: string; pageCount: number }[];
+    books: {
+      _id: string;
+      title: string;
+      pageCount: number;
+      loggedPages: number;
+    }[];
   }>();
 
   // Local state for goals (controlled inputs)
@@ -157,9 +214,12 @@ export default function ReadingGoalsPage() {
       showNotification("Selected book not found!");
       return;
     }
-    if (pagesRead > selectedBook.pageCount) {
+
+    // Beregn hvor mange sider, der kan logges
+    const remainingPages = selectedBook.pageCount - selectedBook.loggedPages;
+    if (pagesRead > remainingPages) {
       showNotification(
-        `You cannot log more pages than the total of ${selectedBook.pageCount} pages!`,
+        `You can only log up to ${remainingPages} pages for this book!`,
       );
       return;
     }
@@ -259,7 +319,7 @@ export default function ReadingGoalsPage() {
         </Form>
       </main>
 
-      {/* Notification (appears on the left) */}
+      {/* Notification */}
       {notification && (
         <div
           className="
