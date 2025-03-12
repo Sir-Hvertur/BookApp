@@ -6,6 +6,7 @@ const readingSessionSchema = new Schema(
     user: { type: Schema.Types.ObjectId, ref: "User", required: true },
     book: { type: Schema.Types.ObjectId, ref: "Book", required: true },
     pagesRead: { type: Number, required: true },
+    duration: { type: Number, default: 0 }, // in minutes
     date: { type: Date, default: Date.now },
   },
   { timestamps: true },

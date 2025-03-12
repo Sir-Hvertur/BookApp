@@ -20,7 +20,7 @@ export async function loader({ request }: any) {
   const user = await User.findById(userId).lean();
   if (!user) return redirect("/signin");
 
-  // Use savedBooks instead of all books
+  // Use savedBooks instead of all books – her henter vi også pageCount
   const books = await Book.find({
     _id: { $in: user.savedBooks },
   }).lean();
@@ -32,6 +32,7 @@ export async function loader({ request }: any) {
     books: books.map((b) => ({
       _id: b._id.toString(),
       title: b.title,
+      pageCount: b.pageCount, // Tilføjet for at kunne validere maks antal sider
     })),
   });
 }
@@ -65,12 +66,14 @@ export async function action({ request }: Route.ActionArgs) {
   if (_action === "logReading") {
     const bookId = formData.get("bookId")?.toString();
     const pagesRead = Number(formData.get("pagesRead") || 0);
+    const duration = Number(formData.get("duration") || 0);
     if (!bookId) return redirect("/readinggoals");
 
     await ReadingSession.create({
       user: userId,
       book: bookId,
       pagesRead,
+      duration,
       date: new Date(),
     });
 
@@ -80,12 +83,13 @@ export async function action({ request }: Route.ActionArgs) {
   return null;
 }
 
+// ... øverst i filen (i komponenten ReadingGoalsPage)
 export default function ReadingGoalsPage() {
   const { dailyGoal, monthlyGoal, yearlyGoal, books } = useLoaderData<{
     dailyGoal: number;
     monthlyGoal: number;
     yearlyGoal: number;
-    books: { _id: string; title: string }[];
+    books: { _id: string; title: string; pageCount: number }[];
   }>();
 
   // Local state for goals (controlled inputs)
@@ -113,9 +117,8 @@ export default function ReadingGoalsPage() {
     showNotification("Goals saved!");
   }
 
-  // Click handler for logging reading
+  // Click handler for logging reading – nu med ekstra validering:
   function handleLogReadingClick() {
-    // ...some logic to log reading...
     if (!selectedBookId) {
       showNotification("Please select a book!");
       return;
@@ -124,8 +127,40 @@ export default function ReadingGoalsPage() {
     const pagesReadInput = document.querySelector(
       'input[name="pagesRead"]',
     ) as HTMLInputElement;
+    const durationInput = document.querySelector(
+      'input[name="duration"]',
+    ) as HTMLInputElement;
+
     if (!pagesReadInput.value) {
       showNotification("Please type a number for pages read!");
+      return;
+    }
+    if (!durationInput.value) {
+      showNotification("Please type a number for minutes spent reading!");
+      return;
+    }
+
+    const pagesRead = Number(pagesReadInput.value);
+    const duration = Number(durationInput.value);
+
+    if (isNaN(pagesRead) || pagesRead <= 0) {
+      showNotification("Please enter a valid number for pages read!");
+      return;
+    }
+    if (isNaN(duration) || duration <= 0) {
+      showNotification("Please enter a valid duration (in minutes)!");
+      return;
+    }
+
+    const selectedBook = books.find((book) => book._id === selectedBookId);
+    if (!selectedBook) {
+      showNotification("Selected book not found!");
+      return;
+    }
+    if (pagesRead > selectedBook.pageCount) {
+      showNotification(
+        `You cannot log more pages than the total of ${selectedBook.pageCount} pages!`,
+      );
       return;
     }
 
@@ -199,9 +234,7 @@ export default function ReadingGoalsPage() {
 
         {/* Form: Log Pages Read */}
         <Form method="post" className="mb-6 bg-white">
-          <h2 className="text-lg font-semibold mb-6 bg-white">
-            Log Your Reading
-          </h2>
+          <h2 className="text-lg font-semibold mb-6">Log Your Reading</h2>
           <input type="hidden" name="_action" value="logReading" />
           <input type="hidden" name="bookId" value={selectedBookId || ""} />
           <div className="mb-4">
@@ -211,6 +244,15 @@ export default function ReadingGoalsPage() {
               name="pagesRead"
               className="w-full border rounded px-2 py-1"
               placeholder="e.g. 25"
+            />
+          </div>
+          <div className="mb-4">
+            <label className="block mb-1">Time Spent Reading (minutes)</label>
+            <input
+              type="number"
+              name="duration"
+              className="w-full border rounded px-2 py-1"
+              placeholder="e.g. 30"
             />
           </div>
           <AppButton onClick={handleLogReadingClick}>Log Reading</AppButton>
@@ -224,7 +266,7 @@ export default function ReadingGoalsPage() {
             absolute
             bottom-20
             right-4
-            border-2 border-[#4F2F2F]
+            border-2 border-[var(--color-primary)]
             bg-white
             text-black
             px-4

@@ -64,6 +64,42 @@ export async function loader({ request }: { request: Request }) {
   ]);
   const yearly = yearlyAgg[0]?.totalPages || 0;
 
+  // Aggregate time spent reading for today
+  const dailyDurationAgg = await ReadingSession.aggregate([
+    {
+      $match: {
+        user: new mongoose.Types.ObjectId(userId),
+        date: { $gte: startOfDay, $lt: endOfDay },
+      },
+    },
+    { $group: { _id: null, totalDuration: { $sum: "$duration" } } },
+  ]);
+  const dailyDuration = dailyDurationAgg[0]?.totalDuration || 0;
+
+  // Aggregate time for current month
+  const monthlyDurationAgg = await ReadingSession.aggregate([
+    {
+      $match: {
+        user: new mongoose.Types.ObjectId(userId),
+        date: { $gte: startOfMonth, $lt: endOfMonth },
+      },
+    },
+    { $group: { _id: null, totalDuration: { $sum: "$duration" } } },
+  ]);
+  const monthlyDuration = monthlyDurationAgg[0]?.totalDuration || 0;
+
+  // Aggregate time for current year
+  const yearlyDurationAgg = await ReadingSession.aggregate([
+    {
+      $match: {
+        user: new mongoose.Types.ObjectId(userId),
+        date: { $gte: startOfYear, $lt: endOfYear },
+      },
+    },
+    { $group: { _id: null, totalDuration: { $sum: "$duration" } } },
+  ]);
+  const yearlyDuration = yearlyDurationAgg[0]?.totalDuration || 0;
+
   // Compute reading progress for each book in user.savedBooks
   const savedBooks = user.savedBooks || [];
   const readingProgress = await Promise.all(
@@ -92,15 +128,22 @@ export async function loader({ request }: { request: Request }) {
       };
     }),
   );
+  const booksFinished = readingProgress.filter(
+    (book) => book.pagesRead >= book.pageCount,
+  ).length;
 
   return Response.json({
     daily,
     monthly,
     yearly,
+    dailyDuration,
+    monthlyDuration,
+    yearlyDuration,
     dailyGoal: user.readingGoals?.daily || 0,
     monthlyGoal: user.readingGoals?.monthly || 0,
     yearlyGoal: user.readingGoals?.yearly || 0,
     readingProgress,
+    booksFinished,
   });
 }
 
@@ -109,14 +152,21 @@ export default function StatsPage() {
     daily,
     monthly,
     yearly,
+    dailyDuration,
+    monthlyDuration,
+    yearlyDuration,
     dailyGoal,
     monthlyGoal,
     yearlyGoal,
     readingProgress,
+    booksFinished,
   } = useLoaderData<{
     daily: number;
     monthly: number;
     yearly: number;
+    dailyDuration: number;
+    monthlyDuration: number;
+    yearlyDuration: number;
     dailyGoal: number;
     monthlyGoal: number;
     yearlyGoal: number;
@@ -128,6 +178,7 @@ export default function StatsPage() {
       pagesRead: number;
       progressPct: number;
     }[];
+    booksFinished: number;
   }>();
 
   const dailyPct = dailyGoal > 0 ? Math.min((daily / dailyGoal) * 100, 100) : 0;
@@ -188,7 +239,26 @@ export default function StatsPage() {
             />
           </div>
         </div>
-
+        {/* Ny Statistik Sektion */}
+        <div className="mb-6 bg-white p-4">
+          <h3 className="text-lg font-semibold mb-2">
+            Overall Reading Statistics
+          </h3>
+          <p>
+            <strong>Books Finished:</strong> {booksFinished}
+          </p>
+          <p>
+            <strong>Time Spent Reading Today:</strong> {dailyDuration} minutes
+          </p>
+          <p>
+            <strong>Time Spent Reading This Month:</strong> {monthlyDuration}{" "}
+            minutes
+          </p>
+          <p>
+            <strong>Time Spent Reading This Year:</strong> {yearlyDuration}{" "}
+            minutes
+          </p>
+        </div>
         {/* Currently Reading Section */}
         <h3 className="text-lg font-semibold mt-8 mb-2">Currently Reading</h3>
         {readingProgress.length ? (
