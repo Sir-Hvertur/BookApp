@@ -20,7 +20,7 @@ export default function SignUp({ actionData }: Route.ComponentProps) {
     <div className="flex flex-col h-screen bg-white p-6">
       <Form
         method="post"
-        className="flex flex-col flex-grow max-w-xs w-full mx-auto"
+        className="flex flex-col flex-grow max-w-xs w-full mx-auto md:justify-center md:space-y-24"
       >
         {/* Top section: Heading + Inputs + Error */}
         <div>
@@ -60,7 +60,7 @@ export default function SignUp({ actionData }: Route.ComponentProps) {
         </div>
 
         {/* Bottom section: Button + Link */}
-        <div className="mt-auto">
+        <div className="mt-auto md:mt-0">
           <button
             type="submit"
             className="w-full bg-[var(--color-primary)] text-white

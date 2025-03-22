@@ -15,11 +15,11 @@ export async function loader({ request }: Route.LoaderArgs) {
 
 export default function Index() {
   return (
-    <div className="flex flex-col h-screen bg-white p-6">
-      {/* Main content up top */}
+    <div className="flex flex-col min-h-screen bg-white p-6 justify-between md:justify-center md:space-y-24">
+      {/* Main content */}
       <div className="max-w-xs w-full mx-auto">
         <h1 className="font-semibold text-6xl text-left w-full -mb-4">Book</h1>
-        <div className="flex items-center mb-6 w-full h-auto">
+        <div className="flex items-center mb-6 w-full">
           <img
             src="books.svg"
             alt="Book Space Logo"
@@ -35,13 +35,11 @@ export default function Index() {
         </div>
       </div>
 
-      {/* Button pinned to the bottom */}
-      <div className="mt-auto max-w-xs w-full mx-auto">
+      {/* Button */}
+      <div className="max-w-xs w-full mx-auto">
         <Link
           to="/signin"
-          className="block w-full bg-[var(--color-primary)] text-white
-                     font-medium py-3 rounded-md text-center
-                     hover:bg-[var(--color-primary-dark)] transition-colors"
+          className="block w-full bg-[var(--color-primary)] text-white font-medium py-3 rounded-md text-center hover:bg-[var(--color-primary-dark)] transition-colors"
         >
           Get started
         </Link>

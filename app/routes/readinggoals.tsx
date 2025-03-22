@@ -230,7 +230,7 @@ export default function ReadingGoalsPage() {
   return (
     <div className="bg-neutral-50 min-h-screen flex flex-col">
       <Header title="Reading Goals" onBack={() => navigate(-1)} />
-      <main className="p-4 ">
+      <main className="p-8 ">
         {/* Form: Update Goals */}
         <Form method="post" className="mb-6 bg-white">
           <h2 className="text-lg font-semibold mb-2">Set or Edit Goals</h2>
@@ -242,7 +242,7 @@ export default function ReadingGoalsPage() {
               name="dailyGoal"
               value={dGoal || ""}
               onChange={(e) => setDGoal(Number(e.target.value))}
-              className="w-full border rounded px-2 py-1"
+              className="w-1/2 border rounded px-2 py-1"
               placeholder="e.g. 25"
             />
           </div>
@@ -253,7 +253,7 @@ export default function ReadingGoalsPage() {
               name="monthlyGoal"
               value={mGoal || ""}
               onChange={(e) => setMGoal(Number(e.target.value))}
-              className="w-full border rounded px-2 py-1"
+              className="w-1/2 full border rounded px-2 py-1"
               placeholder="e.g. 500"
             />
           </div>
@@ -264,7 +264,7 @@ export default function ReadingGoalsPage() {
               name="yearlyGoal"
               value={yGoal || ""}
               onChange={(e) => setYGoal(Number(e.target.value))}
-              className="w-full border rounded px-2 py-1"
+              className="w-1/2 border rounded px-2 py-1"
               placeholder="e.g. 6000"
             />
           </div>
@@ -280,7 +280,7 @@ export default function ReadingGoalsPage() {
                 key={book._id}
                 type="button"
                 onClick={() => setSelectedBookId(book._id)}
-                className={`border rounded px-2 py-1 text-sm text-left w-full transition-colors hover:bg-gray-200 ${
+                className={`border rounded px-2 py-1 text-sm mb-4 text-left w-full transition-colors hover:bg-gray-200 ${
                   selectedBookId === book._id
                     ? "bg-[var(--color-primary)] text-white"
                     : "bg-white"
@@ -302,7 +302,7 @@ export default function ReadingGoalsPage() {
             <input
               type="number"
               name="pagesRead"
-              className="w-full border rounded px-2 py-1"
+              className="w-1/2 border rounded px-2 py-1"
               placeholder="e.g. 25"
             />
           </div>
@@ -311,7 +311,7 @@ export default function ReadingGoalsPage() {
             <input
               type="number"
               name="duration"
-              className="w-full border rounded px-2 py-1"
+              className="w-1/2 border rounded px-2 py-1"
               placeholder="e.g. 30"
             />
           </div>
