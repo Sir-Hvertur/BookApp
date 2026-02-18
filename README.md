@@ -20,7 +20,7 @@ The application will be available at `http://localhost:5173`.
 
 ## Login
 
-To login to the app use the following:
+To log in to the app use the following credentials:
 
 Email: Aragorn@gmail.com
 Password: 123
